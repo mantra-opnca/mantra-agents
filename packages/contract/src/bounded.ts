@@ -1,4 +1,4 @@
-import { isObject, type Json, type JsonObject } from "./native.ts";
+import { isObject, type Json, type JsonObject } from "./json.ts";
 
 /** Keys whose values identify or list subjects. A routine summary carries their count, never them. */
 const SUBJECT_KEYS = new Set(["subject", "subject_id", "subjects", "subject_ids"]);

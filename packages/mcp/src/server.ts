@@ -2,13 +2,13 @@ import { basename } from "node:path";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { MantraRunner, SUPPORTED_MANTRA_VERSIONS } from "@mantra/contract";
 import * as z from "zod";
-import { bounded, boundedMembers, page, withoutSubjects } from "./bounded.ts";
+import { bounded, boundedMembers, page, withoutSubjects } from "@mantra/contract";
 import type { Config } from "./config.ts";
 import { ToolError } from "./errors.ts";
 import { isObject, Native, NATIVE_SCHEMAS, type Json, type JsonObject } from "./native.ts";
 import { discoverProjects, OCCURRENCE_ID, resolveInside, resolveProject, SHA256_HEX, type ProjectEntry } from "./paths.ts";
 import { runResult } from "./result.ts";
-import { scrubLocal } from "./scrub.ts";
+import { scrubLocal } from "@mantra/contract";
 import { registerWriteTools } from "./write.ts";
 
 export const ADAPTER = { name: "mantra-mcp", version: "0.1.0" } as const;

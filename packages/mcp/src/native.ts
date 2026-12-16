@@ -1,6 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { MantraRunner, RunResult } from "@mantra/contract";
+import { isObject, type Json, type JsonObject, type MantraRunner, type RunResult } from "@mantra/contract";
 import type { Config } from "./config.ts";
 import { ToolError } from "./errors.ts";
 import { SHA256_HEX, type ProjectEntry } from "./paths.ts";
@@ -18,12 +18,7 @@ export const NATIVE_SCHEMAS = {
   stage_result: "mantra.stage-result/v1alpha1",
 } as const;
 
-export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-export type JsonObject = { [key: string]: Json };
-
-export function isObject(value: unknown): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+export { isObject, type Json, type JsonObject };
 
 export function expectSchema(doc: unknown, expected: string, what: string): JsonObject {
   if (!isObject(doc)) throw new ToolError("malformed_native_output", `${what} is not a JSON object`);

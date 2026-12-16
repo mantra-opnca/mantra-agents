@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ui-diagnostic.schema.json",
+  "title": "mantra.ui-diagnostic/v1alpha1 (provisional)",
+  "type": "object",
+  "required": [
+    "schema_version", "workspace_version", "full", "redaction", "terminal", "focus", "view", "help_shown",
+    "artifacts", "selection", "marks", "comparison", "draft", "status", "latest_error", "commands", "actions",
+    "script", "script_note"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "mantra.ui-diagnostic/v1alpha1" },
+    "workspace_version": { "type": "string" },
+    "full": { "type": "boolean" },
+    "redaction": { "type": "string" },
+    "terminal": {
+      "type": "object",
+      "required": ["columns", "rows", "color", "glyphs"],
+      "additionalProperties": false,
+      "properties": {
+        "columns": { "type": "integer" },
+        "rows": { "type": "integer" },
+        "color": { "type": "string" },
+        "glyphs": { "type": "boolean" }
+      }
+    },
+    "focus": { "type": "string" },
+    "view": { "type": "string" },
+    "help_shown": { "type": "boolean" },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "kind", "name", "selected"],
+        "properties": {
+          "index": { "type": "integer" },
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "selected": { "type": "boolean" },
+          "status": { "type": ["string", "null"] },
+          "identity": { "type": ["object", "null"] }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "required": ["artifact", "subject", "replicate", "time_window", "runs_filter", "strip_row", "plot_cursor", "residual", "log_y", "labels", "monitor_held_record"],
+      "additionalProperties": false,
+      "properties": {
+        "artifact": { "type": ["string", "null"] },
+        "subject": { "type": ["string", "null"] },
+        "replicate": { "type": ["integer", "null"] },
+        "time_window": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "runs_filter": { "type": "string" },
+        "strip_row": { "type": "integer" },
+        "plot_cursor": { "type": "integer" },
+        "residual": { "type": "string" },
+        "log_y": { "type": "boolean" },
+        "labels": { "type": "boolean" },
+        "monitor_held_record": {}
+      }
+    },
+    "marks": { "type": "array", "items": { "type": "string" } },
+    "comparison": {
+      "type": ["object", "null"],
+      "properties": {
+        "shown": { "type": "boolean" },
+        "reference": {},
+        "candidate": { "type": ["string", "null"] },
+        "candidates": { "type": "array" },
+        "ranking": { "type": "string" },
+        "uncertainty": { "type": "string" },
+        "comparison_id": {},
+        "recorded": { "type": "boolean" },
+        "decided": {}
+      }
+    },
+    "draft": { "type": ["string", "null"] },
+    "status": {
+      "type": "object",
+      "required": ["text", "kind"],
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" }, "kind": { "type": "string" } }
+    },
+    "latest_error": { "$ref": "#/$defs/command" },
+    "commands": { "type": "array", "items": { "$ref": "#/$defs/command" } },
+    "actions": { "type": "integer" },
+    "script": { "type": ["string", "null"] },
+    "script_note": { "type": ["string", "null"] }
+  },
+  "$defs": {
+    "command": {
+      "type": ["object", "null"],
+      "required": ["command", "ok", "message"],
+      "properties": {
+        "source": { "type": "string" },
+        "command": { "type": "string" },
+        "argument": {},
+        "ok": { "type": "boolean" },
+        "message": { "type": "string" }
+      }
+    }
+  }
+}

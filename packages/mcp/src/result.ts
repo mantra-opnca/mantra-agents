@@ -8,7 +8,7 @@
 // A completed execution with a non-converged fit, or a converged fit whose artifact is no longer
 // readable, is reported as exactly that.
 
-import { bounded, withoutSubjects } from "./bounded.ts";
+import { bounded, withoutSubjects } from "@mantra/contract";
 import type { Config } from "./config.ts";
 import { ToolError } from "./errors.ts";
 import { expectSchema, isObject, NATIVE_SCHEMAS, type Digest, type Json, type JsonObject, type Native } from "./native.ts";

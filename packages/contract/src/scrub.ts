@@ -1,5 +1,4 @@
-import { isObject, type Json, type JsonObject } from "./native.ts";
-import type { ProjectEntry } from "./paths.ts";
+import { isObject, type Json, type JsonObject } from "./json.ts";
 
 /** Keys that hold this machine's paths or identity. A result says they were withheld. */
 const LOCAL_PATH_KEYS = new Set(["cli_args", "argv", "cwd", "directory", "job_dir", "jobs_root_path"]);
@@ -11,7 +10,7 @@ const LOCAL_IDENTITY_KEYS = new Set(["hostname", "user"]);
  * host and user names are replaced by a statement that they were withheld. Scientific content is
  * not touched.
  */
-export function scrubLocal(value: Json, project?: ProjectEntry): Json {
+export function scrubLocal(value: Json, project?: { directory: string }): Json {
   if (typeof value === "string") {
     return project ? value.split(project.directory).join("<project>") : value;
   }

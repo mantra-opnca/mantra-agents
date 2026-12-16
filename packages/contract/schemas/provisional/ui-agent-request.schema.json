@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ui-agent-request.schema.json",
+  "title": "mantra.ui-agent-request/v1alpha1 (provisional)",
+  "type": "object",
+  "required": ["schema_version", "question", "rules", "commands", "screen"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "mantra.ui-agent-request/v1alpha1" },
+    "question": { "type": "string" },
+    "rules": { "type": "array", "items": { "type": "string" } },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "available"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "argument": { "type": "string" },
+          "description": { "type": "string" },
+          "available": { "type": "boolean" },
+          "unavailable_because": { "type": "string" }
+        }
+      }
+    },
+    "screen": { "$ref": "ui-diagnostic.schema.json" }
+  }
+}
