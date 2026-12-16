@@ -12,7 +12,7 @@ import * as z from "zod";
 import { ToolError } from "./errors.ts";
 import { isObject, type Json, type JsonObject } from "./native.ts";
 import { OCCURRENCE_ID, resolveProject } from "./paths.ts";
-import { guarded, ok, READ_ONLY, REVISION_ID, revisionModel, type ServerContext } from "./server.ts";
+import { guarded, ok, READ_ONLY, REVISION_ID, revisionModel, showPinned, type ServerContext } from "./server.ts";
 import { artifactPath, materializeRun, readOutput, withScratch, writeRequest } from "./work.ts";
 
 const SUBJECT_KEYS = ["subject", "subject_id", "subjects", "subject_ids", "unit", "unit_id", "units", "profile", "profiles"];
@@ -37,6 +37,19 @@ export function withoutSubjectRows(value: Json): Json {
     } else {
       out[key] = withoutSubjectRows(inner);
     }
+  }
+  return out;
+}
+
+/** A review's evaluation shows its first subject's records as a sample; they are that subject's rows and are withheld. */
+function withoutFirstSubject(value: Json): Json {
+  if (Array.isArray(value)) return value.map(withoutFirstSubject);
+  if (!isObject(value)) return value;
+  const out: JsonObject = {};
+  for (const [key, inner] of Object.entries(value)) {
+    if (key === "first_subject") out[key] = { withheld: "subject_level" };
+    else if (key === "first_records") out[key] = { withheld: "subject_level", count: Array.isArray(inner) ? inner.length : 0 };
+    else out[key] = withoutFirstSubject(inner);
   }
   return out;
 }
@@ -69,11 +82,13 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
     {
       title: "Read a model revision as MANTRA describes it",
       description:
-        "One of MANTRA's own readings of a revision's model package, read from the store by its digest: 'listing' (mantra model show: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints), 'map' (the compiled model's topology, mantra.model-map), 'status' (what a model under construction still lacks), 'review' (how each random effect enters, every variance and covariance, each slot, route, residual scale and covariate; an audit aid, not a proof) or 'check' (whether it compiles).",
+        "One of MANTRA's own readings of a revision's model package, read from the store by its digest: 'listing' (mantra model show: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints), 'map' (the compiled model's topology, mantra.model-map), 'status' (what a model under construction still lacks), 'review' (how each random effect enters, every variance and covariance, each slot, route, residual scale and covariate; an audit aid, not a proof; with view_id it reads the model against that view's events, and with evaluate it adds predictions at zero random effects counted by record state) or 'check' (whether it compiles).",
       inputSchema: z.strictObject({
         project_id: projectId,
         revision_id: z.string().regex(REVISION_ID).describe("A pinned revision id. A ref name is not accepted here."),
         report: z.enum(["listing", "map", "status", "review", "check"]),
+        view_id: z.string().regex(/^view:[0-9a-f]{64}$/).optional().describe("With report 'review': read the model against this view's events (their declarations, the covariate check, the unit boundary). A pinned view id."),
+        evaluate: z.boolean().optional().describe("With view_id: also evaluate the model on those records at zero random effects, counted by record state."),
       }),
       annotations: READ_ONLY,
     },
@@ -81,15 +96,37 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
       guarded(async () => {
         const project = resolveProject(config, input.project_id);
         const { path, sha256 } = await revisionModel(native, project, input.revision_id);
+        if (input.view_id !== undefined && input.report !== "review") throw new ToolError("refused", "view_id is read by report 'review' only");
+        if (input.evaluate === true && input.view_id === undefined) throw new ToolError("refused", "evaluate needs a view_id: the model is evaluated on a view's records");
+        const events: string[] = [];
+        if (input.view_id !== undefined) {
+          const { shown } = await showPinned(native, project, input.view_id, false);
+          const manifest = isObject(shown.manifest) ? shown.manifest : {};
+          const effective = isObject(manifest.effective) && isObject(manifest.effective.digest) ? manifest.effective.digest : undefined;
+          if (!effective || typeof effective.hex !== "string" || typeof effective.size_bytes !== "number" || typeof effective.algorithm !== "string") {
+            throw new ToolError("malformed_native_output", "the view names no effective events digest");
+          }
+          const read = await native.readObject(project, { algorithm: effective.algorithm, hex: effective.hex, size_bytes: effective.size_bytes });
+          if (read.state !== "verified") {
+            throw new ToolError("artifact", `the view's events are ${read.state} (${read.detail}); a filtered view stores no events object of its own, and the model was not read against it`);
+          }
+          events.push("--events", native.objectPath(project, effective.hex));
+          if (input.evaluate === true) events.push("--evaluate");
+        }
         const args: Record<typeof input.report, string[]> = {
           listing: ["model", "show", "--format", "json", path],
           map: ["model", "show", "--format", "json", "--view", "map", path],
           status: ["model", "status", "--format", "json", path],
-          review: ["model", "review", "--format", "json", path],
+          review: ["model", "review", "--format", "json", ...events, path],
           check: ["model", "check", path],
         };
         // `model check` exits 1 for a model that does not compile and still prints its report.
-        const report = await native.json(args[input.report], `mantra model ${input.report}`, { project, okExit: input.report === "check" ? [0, 1] : [0] });
+        const printed = await native.json(args[input.report], `mantra model ${input.report}`, {
+          project,
+          okExit: input.report === "check" ? [0, 1] : [0],
+          timeoutMs: input.evaluate === true ? config.limits.computeTimeoutMs : config.limits.readTimeoutMs,
+        });
+        const report = withoutFirstSubject(printed);
         return ok(
           context,
           {
@@ -97,6 +134,7 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
             revision_id: input.revision_id,
             sha256,
             report_kind: input.report,
+            view_id: input.view_id ?? null,
             report: isObject(report) ? boundedMembers(report, half) : bounded(report, config.limits.maxResultBytes),
           },
           project,
@@ -109,15 +147,20 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
     {
       title: "What a construction of the model grammar takes",
       description:
-        "mantra model explain: a component kind, a likelihood kind, an expression node or a typed operation, with each field's type, its finite alternatives and a minimal example that compiles. Without kind, the kinds of the topic. The operations are the vocabulary mantra_transform_revision applies.",
+        "mantra model explain: a component kind, a likelihood kind, an expression node or a typed operation, with each field's type and its finite alternatives; a component or likelihood kind also has a minimal example as a base and the operations that build it. Without kind, the kinds of the topic. The operations are the vocabulary mantra_transform_revision and mantra_new_model apply. Topic 'template' is mantra model templates.",
       inputSchema: z.strictObject({
-        topic: z.enum(["component", "likelihood", "expression", "operation"]),
+        topic: z.enum(["component", "likelihood", "expression", "operation", "template"]).describe("'template' lists the templates mantra_new_model starts from."),
         kind: z.string().regex(/^[a-z][a-z0-9_]*$/).max(80).optional(),
       }),
       annotations: READ_ONLY,
     },
     (input) =>
       guarded(async () => {
+        if (input.topic === "template") {
+          if (input.kind !== undefined) throw new ToolError("refused", "the templates are a list; 'template' takes no kind");
+          const templates = await native.json(["model", "templates"], "mantra model templates");
+          return ok(context, { topic: input.topic, kind: null, explanation: bounded(templates, config.limits.maxResultBytes) });
+        }
         const args = ["model", "explain", "--format", "json", input.topic];
         if (input.kind !== undefined) args.push(input.kind);
         const report = await native.json(args, "mantra model explain");

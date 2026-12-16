@@ -51,7 +51,7 @@ afterAll(async () => {
 });
 
 const READS = ["mantra_model_read", "mantra_model_explain", "mantra_objective_decomposition", "mantra_identifiability", "mantra_predictive_check", "mantra_figures"];
-const WRITES = ["mantra_new_step", "mantra_transform_revision", "mantra_add_starter_plotset", "mantra_render_plotset"];
+const WRITES = ["mantra_new_step", "mantra_new_model", "mantra_transform_revision", "mantra_add_starter_plotset", "mantra_render_plotset"];
 
 describe("the tool list", () => {
   test("a read-only configuration has the reads and none of the tools that write", async () => {
@@ -109,6 +109,60 @@ describe("model reads", () => {
     const one = await ok(session, "mantra_model_explain", { topic: "operation", kind: "set_initial" });
     expect(one.explanation.fields.map((f: any) => f.name)).toEqual(["parameter", "value"]);
   });
+});
+
+describe("review against a view, and a new model", () => {
+  test("a review reads the view's events, and an evaluation is counted without a subject's rows", async () => {
+    const plain = await ok(session, "mantra_model_read", { ...P(), revision_id: s.revisionId, report: "review" });
+    expect(plain.report.data ?? null).toBeNull();
+    const read = await ok(session, "mantra_model_read", { ...P(), revision_id: s.revisionId, report: "review", view_id: s.viewId, evaluate: true });
+    expect(read.view_id).toBe(s.viewId);
+    expect(read.report.data.covariate_check.state).toBe("passed");
+    expect(read.report.data.evaluation.records).toBe(64);
+    expect(read.report.data.evaluation.records_by_state.observed).toBe(64);
+    expect(read.report.data.evaluation.first_records).toEqual({ withheld: "subject_level", count: 6 });
+    expect(read.report.data.evaluation.first_subject).toEqual({ withheld: "subject_level" });
+    expect(JSON.stringify(read)).not.toContain("simple-01");
+    expect(JSON.stringify(read)).not.toContain(root);
+    expect((await refused(session, "mantra_model_read", { ...P(), revision_id: s.revisionId, report: "review", evaluate: true })).message).toContain("view_id");
+    expect((await refused(session, "mantra_model_read", { ...P(), revision_id: s.revisionId, report: "listing", view_id: s.viewId })).message).toContain("review");
+  });
+
+  test("a template becomes a root revision; an empty model is registered only with what completes it", async () => {
+    const count = async () => (await ok(session, "mantra_project_list", P())).manifest_counts.revisions;
+    const templates = await ok(session, "mantra_model_explain", { topic: "template" });
+    expect(templates.explanation.templates.map((t: any) => t.name)).toContain("two_compartment_iv");
+    const before = await count();
+
+    const made = await ok(session, "mantra_new_model", { ...P(), model_id: "two-cpt", template: "two_compartment_iv", operations: [{ kind: "set_initial", parameter: "CL", value: 3 }], name: "two-cpt" });
+    expect(made.revision_id).toMatch(/^rev:[0-9a-f]{64}$/);
+    expect(made.model.model_id).toBe("two-cpt");
+    expect(made.operations).toEqual([{ kind: "set_initial", parameter: "CL", value: 3 }]);
+    const shown = await ok(session, "mantra_project_show", { ...P(), id: made.revision_id });
+    expect(shown.manifest.derivation.kind).toBe("created");
+    const listing = await ok(session, "mantra_model_read", { ...P(), revision_id: made.revision_id, report: "listing" });
+    expect(listing.report.compiles).toBe(true);
+    expect(JSON.stringify(made)).not.toContain(work);
+
+    // From nothing: the operations of a component kind's own example build a model that compiles.
+    const example = (await ok(session, "mantra_model_explain", { topic: "component", kind: "generic_ode" })).explanation.example;
+    expect(example.base).toBe("empty");
+    const built = await ok(session, "mantra_new_model", { ...P(), model_id: "from-nothing", operations: example.operations });
+    const check = await ok(session, "mantra_model_read", { ...P(), revision_id: built.revision_id, report: "check" });
+    expect(check.report.compiles).toBe(true);
+    expect(await count()).toBe(before + 2);
+
+    const empty = await refused(session, "mantra_new_model", { ...P(), model_id: "nothing" });
+    expect(empty.kind).toBe("refused");
+    const half = await refused(session, "mantra_new_model", { ...P(), model_id: "half", operations: [{ kind: "add_parameter", id: "CL", value: 4, unit: "L/h", domain: "positive", role: "structural" }] });
+    expect(half.message).toContain("does not compile");
+    const patch = await refused(session, "mantra_new_model", { ...P(), model_id: "patched", template: "two_compartment_iv", operations: [{ kind: "json_patch", patch: [] }] });
+    expect(patch.kind).toBe("refused");
+    const unknown = await refused(session, "mantra_new_model", { ...P(), model_id: "x", template: "no_such_template" });
+    expect(unknown.kind).toBe("native_error");
+    expect(await count()).toBe(before + 2);
+    expect(readdirSync(join(work, "scratch"))).toEqual([]);
+  }, 60_000);
 });
 
 describe("transform", () => {

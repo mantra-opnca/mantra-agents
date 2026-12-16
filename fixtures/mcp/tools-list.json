@@ -530,7 +530,7 @@
   {
    "name": "mantra_model_read",
    "title": "Read a model revision as MANTRA describes it",
-   "description": "One of MANTRA's own readings of a revision's model package, read from the store by its digest: 'listing' (mantra model show: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints), 'map' (the compiled model's topology, mantra.model-map), 'status' (what a model under construction still lacks), 'review' (how each random effect enters, every variance and covariance, each slot, route, residual scale and covariate; an audit aid, not a proof) or 'check' (whether it compiles).",
+   "description": "One of MANTRA's own readings of a revision's model package, read from the store by its digest: 'listing' (mantra model show: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints), 'map' (the compiled model's topology, mantra.model-map), 'status' (what a model under construction still lacks), 'review' (how each random effect enters, every variance and covariance, each slot, route, residual scale and covariate; an audit aid, not a proof; with view_id it reads the model against that view's events, and with evaluate it adds predictions at zero random effects counted by record state) or 'check' (whether it compiles).",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -553,6 +553,15 @@
        "review",
        "check"
       ]
+     },
+     "view_id": {
+      "description": "With report 'review': read the model against this view's events (their declarations, the covariate check, the unit boundary). A pinned view id.",
+      "type": "string",
+      "pattern": "^view:[0-9a-f]{64}$"
+     },
+     "evaluate": {
+      "description": "With view_id: also evaluate the model on those records at zero random effects, counted by record state.",
+      "type": "boolean"
      }
     },
     "required": [
@@ -573,7 +582,7 @@
   {
    "name": "mantra_model_explain",
    "title": "What a construction of the model grammar takes",
-   "description": "mantra model explain: a component kind, a likelihood kind, an expression node or a typed operation, with each field's type, its finite alternatives and a minimal example that compiles. Without kind, the kinds of the topic. The operations are the vocabulary mantra_transform_revision applies.",
+   "description": "mantra model explain: a component kind, a likelihood kind, an expression node or a typed operation, with each field's type and its finite alternatives; a component or likelihood kind also has a minimal example as a base and the operations that build it. Without kind, the kinds of the topic. The operations are the vocabulary mantra_transform_revision and mantra_new_model apply. Topic 'template' is mantra model templates.",
    "inputSchema": {
     "type": "object",
     "properties": {
@@ -583,8 +592,10 @@
        "component",
        "likelihood",
        "expression",
-       "operation"
-      ]
+       "operation",
+       "template"
+      ],
+      "description": "'template' lists the templates mantra_new_model starts from."
      },
      "kind": {
       "type": "string",

@@ -14,8 +14,9 @@ Checked against `mantra 0.1.0` at MANTRA commit `2f979571`.
 | `mantra_run_result` | `project runs`, `project show ATTEMPT --payloads`, `project show RUN --payloads`, then the fit artifact read from the store by kind (`fit_estimates`, `fit_stage_result`, `fit_pipeline_result`) and digest | `mantra.run-table`, `mantra.attempt`, `mantra.run-record`, `mantra.stage-result`, `mantra.fit-pipeline-result` (all `v1alpha1`) |
 | `mantra_submit_step` | `mantra project submit --step STEP_DIR`, the step directory found under the project by its name | `mantra.step-receipt/v1alpha1` |
 | `mantra_cancel_job` | `mantra job status`, then `mantra job cancel --project DIR JOB` | `mantra.job-status/v1alpha1` |
-| `mantra_model_read` | `mantra model show --format json [--view map]`, `model status`, `model review`, `model check`, on the revision's model object held to its digest | the command's report (`mantra.model-map/v1alpha2` for the map) |
-| `mantra_model_explain` | `mantra model explain --format json TOPIC [KIND]` | the explanation |
+| `mantra_model_read` | `mantra model show --format json [--view map]`, `model status`, `model review [--events VIEW_EVENTS [--evaluate]]` (the events being the view's effective object, held to its digest), `model check`, on the revision's model object held to its digest | the command's report (`mantra.model-map/v1alpha2` for the map) |
+| `mantra_model_explain` | `mantra model explain --format json TOPIC [KIND]`, or `mantra model templates` | the explanation |
+| `mantra_new_model` | `mantra model new --id ID [--template T] FILE`, `mantra model apply FILE --op @OPS`, then `mantra project add-model FILE`, the file under the work directory | `mantra.model-revision/v1alpha1` |
 | `mantra_objective_decomposition` | `mantra project materialize`, `verify-bundle`, then `mantra objective-decomposition BUNDLE --format json --subjects 0 [--against BUNDLE]` | `mantra.objective-decomposition-report/v1alpha1` |
 | `mantra_identifiability` | materialize, then `mantra identifiability MODEL EVENTS --request FILE [--fit-report ESTIMATES]`, model and events being the bundle's own | `mantra.identifiability-request/v1alpha1` in, `mantra.identifiability-report/v1alpha1` out |
 | `mantra_predictive_check` | materialize both runs, then `mantra vpc` or `mantra nca-check MODEL EVENTS --fit BUNDLE --simulation BUNDLE --request FILE` | `mantra.vpc-summary/v1alpha1`, or the NCA check's summary |
@@ -61,3 +62,5 @@ MANTRA; none is filed as an issue yet.
 10. **A step that simulates a fit names the fit by a path.** `simulate --fit` takes a bundle
     directory, so the step's analysis holds the path of the adapter's materialized copy. A
     `--fit RUN` resolved by the project would make such a step portable.
+11. **A review's evaluation prints its first subject's records.** `model review --evaluate` gives
+    `first_subject` and `first_records` as a sample. The adapter withholds both.

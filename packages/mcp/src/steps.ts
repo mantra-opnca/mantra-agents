@@ -204,6 +204,76 @@ export function registerAuthoringTools(server: McpServer, context: ServerContext
   );
 
   server.registerTool(
+    "mantra_new_model",
+    {
+      title: "Register a new model as a root revision",
+      description:
+        "WRITES to the project: writes a new model package with mantra model new (a complete template, or an empty model), applies the typed operations given with mantra model apply, and registers the result with mantra project add-model as a root revision ('created'). An empty model compiles only once it has a component and an endpoint, and MANTRA registers no package that does not compile, so an empty start needs the operations that complete it in this call (a component or likelihood kind's example in mantra_model_explain is such a list). Nothing is fitted. A raw json_patch is not accepted.",
+      inputSchema: z.strictObject({
+        project_id: projectId,
+        model_id: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/).describe("The scientific model's id."),
+        template: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/).optional().describe("A template of mantra model templates (mantra_model_explain topic 'template'). Omitted: an empty model."),
+        operations: z.array(z.looseObject({ kind: z.string().regex(/^[a-z][a-z0-9_]*$/) })).max(128).optional(),
+        note: z.string().max(500).optional(),
+        name: z.string().regex(REF_NAME).optional().describe("A ref name for the revision."),
+      }),
+      annotations: ADDS,
+    },
+    (input) =>
+      guarded(async () => {
+        const project = resolveProject(config, input.project_id);
+        const operations = input.operations ?? [];
+        if (operations.some((op) => op.kind === "json_patch")) {
+          throw new ToolError("refused", "a json_patch is not a typed operation; this tool applies the operations mantra model explain operation lists");
+        }
+        if (input.template === undefined && operations.length === 0) {
+          throw new ToolError("refused", "an empty model does not compile and is not registered; give a template, or the operations that add its component and endpoint");
+        }
+        return withScratch(config, async (scratch) => {
+          const file = join(scratch, "model.json");
+          const create = ["model", "new", "--id", input.model_id];
+          if (input.template !== undefined) create.push("--template", input.template);
+          create.push(file);
+          await native.exec(create, "mantra model new", { project, timeoutMs: compute });
+          let applied: Json = null;
+          if (operations.length > 0) {
+            const ops = join(scratch, "operations.json");
+            writeFileSync(ops, JSON.stringify(operations));
+            const report = await native.json(["model", "apply", file, "--op", `@${ops}`], "mantra model apply", { project, timeoutMs: compute });
+            if (!isObject(report)) throw new ToolError("malformed_native_output", "mantra model apply did not print a report");
+            if (report.compiles !== true) {
+              throw new ToolError("refused", `the model does not compile after its operations, so it was not registered: ${String(report.compile_error ?? "no reason given")}`);
+            }
+            applied = report.operations ?? null;
+          }
+          const add = ["project", "add-model", "--project", project.directory];
+          if (input.note !== undefined) add.push("--note", input.note);
+          if (input.name !== undefined) add.push("--name", input.name);
+          add.push(file);
+          const revision = await native.json(add, "mantra project add-model", { project, timeoutMs: compute });
+          if (!isObject(revision) || typeof revision.revision_id !== "string") {
+            throw new ToolError("malformed_native_output", "mantra project add-model did not print a revision");
+          }
+          return ok(
+            context,
+            {
+              project_id: project.project_id,
+              native_schema: revision.schema_version ?? null,
+              revision_id: revision.revision_id,
+              capture: revision.capture ?? null,
+              derivation: bounded(revision.derivation ?? null, config.limits.maxResultBytes),
+              model: revision.model ?? null,
+              template: input.template ?? null,
+              operations: bounded(applied, config.limits.maxResultBytes),
+              note: "A root revision was registered. It has no data and no fit: a step needs a view, and a view comes from data registered outside this adapter.",
+            },
+            project,
+          );
+        });
+      }),
+  );
+
+  server.registerTool(
     "mantra_add_starter_plotset",
     {
       title: "Record the starter diagnostic plotset of a fit",

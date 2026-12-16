@@ -41,7 +41,8 @@ Read group (always on):
   `mantra_project_runs`, `mantra_project_show`, `mantra_inspect_model`, `mantra_verify_bundle`,
   `mantra_job_status`, `mantra_run_result`;
 - a model revision as MANTRA describes it: `mantra_model_read` (listing, map, status, review,
-  check) and `mantra_model_explain` (the grammar's kinds and typed operations);
+  check; a review can read a view's events and evaluate the model on them) and
+  `mantra_model_explain` (the grammar's kinds, the typed operations and the templates);
 - analyses of a recorded run, which the adapter waits for: `mantra_objective_decomposition`,
   `mantra_identifiability`, `mantra_predictive_check` (VPC and NCA check);
 - `mantra_figures`, the project's recorded figures.
@@ -51,8 +52,9 @@ Write group (`"tool_groups": ["read", "write"]`):
 - `mantra_submit_step` and `mantra_cancel_job`, annotated as consequential: one starts a job, the
   other ends one;
 - tools that add to a project and run no analysis: `mantra_new_step` (a step for a typed fit,
-  simulation, surface exploration or population evaluation), `mantra_transform_revision` (a new
-  revision by typed operations), `mantra_add_starter_plotset` and `mantra_render_plotset`.
+  simulation, surface exploration or population evaluation), `mantra_new_model` (a root revision
+  from a template, or from an empty model with the operations that complete it),
+  `mantra_transform_revision` (a new revision by typed operations), `mantra_add_starter_plotset` and `mantra_render_plotset`.
 
 There is no tool that takes an argument vector, a path outside a configured root, or a shell
 string. `mantra_new_step` takes an analysis as typed fields; a flag its schema does not name cannot
@@ -105,7 +107,15 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
   `mantra project submit`. A step whose
   `project_id` is another project's is refused. `mantra_cancel_job` requests cancellation through
   `mantra job cancel` and writes nothing for a job that has already ended.
-- The adapter writes to a project only through `mantra project new-step`, `transform`,
+- A model is edited by MANTRA's typed operations only. `packages/mcp/test/vocabulary.test.ts`
+  runs each `mantra model` edit subcommand on a file, replays the operations it reports through
+  `mantra_transform_revision`, and holds the two results to one semantic hash: 36 of the 41
+  operation kinds. Not replayed: `add_model_event_register` and its removal,
+  `remove_hidden_chain` and `add_iov_lumped`; `json_patch` is refused on purpose.
+- MANTRA registers no model that does not compile, so every revision compiles. An edit that
+  compiles only together with another (an input port and the covariate effect that reads it) goes
+  in one call's operation list. A draft that does not compile yet has no place in a project.
+- The adapter writes to a project only through `mantra project add-model`, `new-step`, `transform`,
   `starter-plotset`, `add-plotset` and `render-plotset`. Each adds an immutable record; none
   changes or removes one, and none registers data. A step is written by one tool and started by
   another, so writing a step never runs an analysis.
@@ -125,7 +135,8 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
 
 - Commands with no tool: `explore-sensitivity`, `diagnostics`, `metrics`, `design` and the design
   family, `fit-pipeline` and `uncertainty` as steps, covariate screening and search, FREM, QSP,
-  `document`, tuning sweeps, comparisons and decisions, and registering models or data. A plotset
+  `document`, tuning sweeps, comparisons and decisions, and registering data or a model file from
+  outside the project. A plotset
   other than the starter `fit-diagnostics` one is not written here.
 - The tools added after the first ten were checked with the SDK client only, not in the Inspector
   or Claude Code.
