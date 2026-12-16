@@ -3,6 +3,11 @@
 
 import { jsonObjectIn, ProviderError, type Provider, type ProviderCall } from "../provider.ts";
 
+/** The schema without `$schema` and `$id`: the CLI validates against its own dialect and resolves no reference. */
+export function plainSchema(schema: object): object {
+  return Object.fromEntries(Object.entries(schema).filter(([key]) => !key.startsWith("$")));
+}
+
 export interface ClaudeCliOptions {
   /** The `claude` executable; found on PATH by default. */
   executable?: string;
@@ -35,7 +40,7 @@ export class ClaudeCliProvider implements Provider {
       "--output-format",
       "json",
       "--json-schema",
-      JSON.stringify(call.schema),
+      JSON.stringify(plainSchema(call.schema)),
     ];
     let child: Bun.Subprocess<"pipe", "pipe", "pipe">;
     try {

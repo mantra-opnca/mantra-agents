@@ -91,8 +91,18 @@ for (const c of CASES) {
   results.push(entry);
   console.error(`${c.name}: ${run.outcome}`);
 }
+// A case with no answer is not a pass: it is counted apart, and a run where the model never
+// answered says so instead of reporting zero findings.
+const single = results.map((r) => r.single as { outcome: string; findings: unknown[]; model_calls: number });
+const summary = {
+  answered: single.filter((r) => r.outcome === "answered").length,
+  no_answer: single.filter((r) => r.outcome !== "answered").length,
+  answered_with_no_finding: single.filter((r) => r.outcome === "answered" && r.findings.length === 0).length,
+  single_model_calls: single.reduce((n, r) => n + r.model_calls, 0),
+};
 const report = {
   kind: "mantra-agents.real-model-eval",
+  summary,
   provider: make().name,
   hub_head: head,
   hub_working_tree_dirty: dirty,
@@ -104,3 +114,8 @@ mkdirSync(join(hubRoot(), "evals", "reports"), { recursive: true });
 const path = join(hubRoot(), "evals", "reports", `real-${report.provider.replace(/[^a-z0-9.-]+/gi, "-")}.json`);
 writeFileSync(path, `${JSON.stringify(report, null, 1)}\n`);
 console.log(path);
+console.log(JSON.stringify(summary));
+if (summary.answered === 0) {
+  console.error("no case was answered: this run is not evidence about the agents");
+  process.exit(1);
+}

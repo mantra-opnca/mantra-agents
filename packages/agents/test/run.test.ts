@@ -147,3 +147,14 @@ describe("declarations", () => {
     expect(() => jsonObjectIn("nothing")).toThrow(ProviderError);
   });
 });
+
+describe("the Claude Code CLI provider", () => {
+  test("the schema it passes has no `$schema` or `$id`, which the CLI rejects", async () => {
+    const { plainSchema } = await import("../src/providers/claude-cli.ts");
+    const { RESPONSE_JSON_SCHEMA } = await import("@mantra/contract");
+    const plain = plainSchema(RESPONSE_JSON_SCHEMA) as Record<string, unknown>;
+    expect(Object.keys(RESPONSE_JSON_SCHEMA).some((k) => k.startsWith("$"))).toBe(true);
+    expect(Object.keys(plain).some((k) => k.startsWith("$"))).toBe(false);
+    expect(plain.required).toEqual(["message"]);
+  });
+});
