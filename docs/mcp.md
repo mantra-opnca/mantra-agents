@@ -19,25 +19,49 @@ bun packages/mcp/src/main.ts --config /abs/path/config.json     # or MANTRA_MCP_
   "bundle_roots": ["/abs/path/to/bundles"],
   "tool_groups": ["read"],
   "allow_subject_level_resources": false,
-  "limits": { "max_result_bytes": 65536, "max_page_size": 50, "read_timeout_ms": 60000, "submit_timeout_ms": 30000, "max_artifact_bytes": 33554432 }
+  "work_dir": "/abs/path/outside/every/root",
+  "limits": { "max_result_bytes": 65536, "max_page_size": 50, "read_timeout_ms": 60000, "submit_timeout_ms": 30000, "max_artifact_bytes": 33554432, "compute_timeout_ms": 300000 }
 }
 ```
 
-Only `mantra` and one root are needed; the limits shown are the defaults. An unknown key is an error. A configuration or version
+Only `mantra` and one root are needed; the limits shown are the defaults. An unknown key is an error.
+`work_dir` is where the adapter writes what a native command needs as a file (a run materialized
+as a bundle, a request document, an output it then reads). It must be outside every root. Left
+out, it is a directory under the system's temporary directory, which a reboot clears: a step that
+simulates a fit names that fit's bundle there, so name a directory that stays if such a step will
+be submitted again later. A configuration or version
 error is written to stderr and the process exits 2; stdout carries protocol messages only
 (`packages/mcp/test/stdout.test.ts`).
 
 ## Tools
 
-Read group (always on): `mantra_capabilities`, `mantra_project_list`, `mantra_project_runs`,
-`mantra_project_show`, `mantra_inspect_model`, `mantra_verify_bundle`, `mantra_job_status`,
-`mantra_run_result`. Write group (`"tool_groups": ["read", "write"]`): `mantra_submit_step`,
-`mantra_cancel_job`, both annotated as consequential. There is no tool that takes an argument
-vector, a path outside a configured root, or a shell string.
+Read group (always on):
 
-Resources: `mantra://project/{project_id}/manifest/{id}` (pinned ids only, never a ref) and
+- the project, job and result contracts: `mantra_capabilities`, `mantra_project_list`,
+  `mantra_project_runs`, `mantra_project_show`, `mantra_inspect_model`, `mantra_verify_bundle`,
+  `mantra_job_status`, `mantra_run_result`;
+- a model revision as MANTRA describes it: `mantra_model_read` (listing, map, status, review,
+  check) and `mantra_model_explain` (the grammar's kinds and typed operations);
+- analyses of a recorded run, which the adapter waits for: `mantra_objective_decomposition`,
+  `mantra_identifiability`, `mantra_predictive_check` (VPC and NCA check);
+- `mantra_figures`, the project's recorded figures.
+
+Write group (`"tool_groups": ["read", "write"]`):
+
+- `mantra_submit_step` and `mantra_cancel_job`, annotated as consequential: one starts a job, the
+  other ends one;
+- tools that add to a project and run no analysis: `mantra_new_step` (a step for a typed fit,
+  simulation, surface exploration or population evaluation), `mantra_transform_revision` (a new
+  revision by typed operations), `mantra_add_starter_plotset` and `mantra_render_plotset`.
+
+There is no tool that takes an argument vector, a path outside a configured root, or a shell
+string. `mantra_new_step` takes an analysis as typed fields; a flag its schema does not name cannot
+be passed.
+
+Resources: `mantra://project/{project_id}/manifest/{id}` (pinned ids only, never a ref),
 `mantra://project/{project_id}/object/sha256/{hex}` (a run artifact's exact bytes, only with
-`allow_subject_level_resources`).
+`allow_subject_level_resources`) and `mantra://project/{project_id}/figure/{hex}/{svg|png}` (a
+recorded figure's export, written by `mantra project export-figure`).
 
 `docs/tool-mapping.md` gives the command and schema behind each. `fixtures/mcp/tools-list.json` is
 the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded session.
@@ -56,6 +80,16 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
   oversized or withheld payload is said as that state.
 - A ref is a moving name. Tools that need identity take a pinned id; a tool that accepts a ref
   returns the id it resolved to.
+- An analysis of a run reads that run written back as a bundle by `mantra project materialize`,
+  which MANTRA's verifier is asked about on every use. A run is named by attempt or run id; a ref
+  is refused there.
+- An identifiability report's `state` is given in the report's words (for example
+  `locally_identified_at_tested_points`), with the operator it names. It is never shortened to
+  "identifiable".
+- A figure of population or fit statistics (trace, shrinkage, forest, correlation, spectrum, VPC,
+  slices and surfaces, covariate figures, the model map) is served as its recorded bytes. A figure
+  that draws subjects' records (observations, residuals against records, random-effect estimates,
+  trajectories) is listed and not served unless `allow_subject_level_resources` is true.
 - Results are bounded: a block over the limit is replaced by its size and outline with
   `truncated: true`, lists are paged in native order, subject-level rows are withheld with their
   count kept, and this machine's paths, host and user names are withheld.
@@ -68,9 +102,13 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
   a relative path whose real path must stay inside that root. `..`, absolute paths, symlink escapes
   and a project id that does not match are refused before anything runs.
 - `mantra_submit_step` submits a step that already exists in the project, through
-  `mantra project submit`; the adapter does not write steps, models or data. A step whose
+  `mantra project submit`. A step whose
   `project_id` is another project's is refused. `mantra_cancel_job` requests cancellation through
   `mantra job cancel` and writes nothing for a job that has already ended.
+- The adapter writes to a project only through `mantra project new-step`, `transform`,
+  `starter-plotset`, `add-plotset` and `render-plotset`. Each adds an immutable record; none
+  changes or removes one, and none registers data. A step is written by one tool and started by
+  another, so writing a step never runs an analysis.
 - A step submitted through the adapter and the same step submitted through the CLI give artifacts
   with the same digests (`packages/mcp/test/write.test.ts`). The fields that differ are provenance
   only: ids, times, and the recorded command line.
@@ -81,10 +119,16 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
 | --- | --- | --- |
 | MCP TypeScript SDK client 2.5.0 on Bun 1.3.3 | yes | every test under `packages/mcp/test/` |
 | MCP Inspector 2.19.0 (CLI mode) | yes | `tools/list`, `tools/call`, `resources/templates/list` by hand |
-| Claude Code 2.1.348 | yes, read tools | `claude -p --mcp-config FILE --strict-mcp-config --allowedTools mcp__mantra__mantra_capabilities` (2026-12-16): the server connects, its eight read tools are listed, and one `mantra_capabilities` call returns the adapter's result. Not checked: the same server through a project `.mcp.json`, which waits as "Pending approval" until the user approves it, and the submit and cancel tools in this host |
+| Claude Code 2.1.348 | yes, read tools | `claude -p --mcp-config FILE --strict-mcp-config --allowedTools mcp__mantra__mantra_capabilities` (2026-12-16): the server connects, its read tools (eight at that commit) are listed, and one `mantra_capabilities` call returns the adapter's result. Not checked: the same server through a project `.mcp.json`, which waits as "Pending approval" until the user approves it, and the submit and cancel tools in this host |
 
 ## Not done
 
+- Commands with no tool: `explore-sensitivity`, `diagnostics`, `metrics`, `design` and the design
+  family, `fit-pipeline` and `uncertainty` as steps, covariate screening and search, FREM, QSP,
+  `document`, tuning sweeps, comparisons and decisions, and registering models or data. A plotset
+  other than the starter `fit-diagnostics` one is not written here.
+- The tools added after the first ten were checked with the SDK client only, not in the Inspector
+  or Claude Code.
 - Only the four state-bearing tools (`mantra_project_runs`, `mantra_verify_bundle`, `mantra_job_status`,
   `mantra_run_result`) declare an `outputSchema`; the native blocks inside them are open objects whose
   contracts are MANTRA's own schemas.

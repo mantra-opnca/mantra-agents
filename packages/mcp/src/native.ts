@@ -54,7 +54,20 @@ export class Native {
     if (project) out = out.split(project.directory).join("<project>");
     for (const [i, root] of this.config.projectRoots.entries()) out = out.split(root).join(`<project_root_${i}>`);
     for (const [i, root] of this.config.bundleRoots.entries()) out = out.split(root).join(`<bundle_root_${i}>`);
+    out = out.split(this.config.workDir).join("<work>");
     return out;
+  }
+
+  /** A native error message fit to return: no local path, and bounded. */
+  scrubbed(stderr: string, project?: ProjectEntry): string {
+    return this.scrub(stderr.trim(), project).slice(0, 2000) || "no message";
+  }
+
+  /** Runs a command for what it writes rather than what it prints; stdout is returned unparsed. */
+  async exec(args: readonly string[], what: string, options: { project?: ProjectEntry; okExit?: readonly number[]; timeoutMs?: number } = {}): Promise<RunResult> {
+    const result = await this.runner.run(args, { timeoutMs: options.timeoutMs ?? this.config.limits.readTimeoutMs });
+    this.check(result, what, options.project, options.okExit);
+    return result;
   }
 
   private check(result: RunResult, what: string, project?: ProjectEntry, okExit: readonly number[] = [0]): void {

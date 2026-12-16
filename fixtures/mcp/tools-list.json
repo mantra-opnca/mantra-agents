@@ -526,6 +526,251 @@
     "idempotentHint": true,
     "openWorldHint": false
    }
+  },
+  {
+   "name": "mantra_model_read",
+   "title": "Read a model revision as MANTRA describes it",
+   "description": "One of MANTRA's own readings of a revision's model package, read from the store by its digest: 'listing' (mantra model show: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints), 'map' (the compiled model's topology, mantra.model-map), 'status' (what a model under construction still lacks), 'review' (how each random effect enters, every variance and covariance, each slot, route, residual scale and covariate; an audit aid, not a proof) or 'check' (whether it compiles).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id from mantra_project_list. Never a path."
+     },
+     "revision_id": {
+      "type": "string",
+      "pattern": "^rev:[0-9a-f]{64}$",
+      "description": "A pinned revision id. A ref name is not accepted here."
+     },
+     "report": {
+      "type": "string",
+      "enum": [
+       "listing",
+       "map",
+       "status",
+       "review",
+       "check"
+      ]
+     }
+    },
+    "required": [
+     "project_id",
+     "revision_id",
+     "report"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_model_explain",
+   "title": "What a construction of the model grammar takes",
+   "description": "mantra model explain: a component kind, a likelihood kind, an expression node or a typed operation, with each field's type, its finite alternatives and a minimal example that compiles. Without kind, the kinds of the topic. The operations are the vocabulary mantra_transform_revision applies.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "topic": {
+      "type": "string",
+      "enum": [
+       "component",
+       "likelihood",
+       "expression",
+       "operation"
+      ]
+     },
+     "kind": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9_]*$"
+     }
+    },
+    "required": [
+     "topic"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_objective_decomposition",
+   "title": "An objective decomposed by endpoint and shared term",
+   "description": "mantra objective-decomposition on a recorded run (a fit, a stage or a pipeline result): each endpoint's conditional data term at the joint mode and the shared terms, at population level and along the fit's accepted points, under the objective's own name. With 'against', the difference from a second run on the same data; MANTRA refuses different data or objectives and marks a different model. Terms are named at their level and never apportioned. Unit-level rows are withheld.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id from mantra_project_list. Never a path."
+     },
+     "run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The run to decompose: an attempt id or run id from mantra_project_runs. A ref name is not accepted."
+     },
+     "against": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A second run to compare with: an attempt id or run id from mantra_project_runs. A ref name is not accepted."
+     }
+    },
+    "required": [
+     "project_id",
+     "run"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_identifiability",
+   "title": "Local identifiability of a named information operator",
+   "description": "mantra identifiability on the model and events of a recorded run, from a mantra.identifiability-request/v1alpha1 the call carries: the directions of the operator the request names are classified null, weak or informed. A request with mode post_fit anchors at that run's fitted point, so the run must be a fit. The report's state is local and at the tested points; it never says a model is identifiable without qualification, and neither should a summary of it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id from mantra_project_list. Never a path."
+     },
+     "run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The run whose model and events are assessed: an attempt id or run id from mantra_project_runs. A ref name is not accepted."
+     },
+     "request": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "The request document itself, with its schema_version. MANTRA validates it; nothing in it is defaulted here."
+     }
+    },
+    "required": [
+     "project_id",
+     "run",
+     "request"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_predictive_check",
+   "title": "A visual or NCA predictive check of a fit against its simulation",
+   "description": "mantra vpc or mantra nca-check: the observed records of a fit's run against a recorded simulation of that fit on the same events (a simulate step with fit_run), from the request the call carries (mantra.vpc-request/v1alpha1 and its sibling schemas, or mantra.nca-check-request/v1alpha1). Returns MANTRA's summary with every denominator; failed replicates stay in it. An NCA request that names opnca needs opnca on the adapter's PATH. Per-profile rows are withheld. Nothing is recorded in the project; to keep a VPC as a figure, use mantra_add_starter_plotset.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id from mantra_project_list. Never a path."
+     },
+     "check": {
+      "type": "string",
+      "enum": [
+       "vpc",
+       "nca-check"
+      ]
+     },
+     "fit_run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The fit: an attempt id or run id from mantra_project_runs. A ref name is not accepted."
+     },
+     "simulation_run": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A simulation of that fit: an attempt id or run id from mantra_project_runs. A ref name is not accepted."
+     },
+     "request": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {},
+      "description": "The request document itself, with its schema_version. MANTRA validates it; nothing in it is defaulted here."
+     }
+    },
+    "required": [
+     "project_id",
+     "check",
+     "fit_run",
+     "simulation_run",
+     "request"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_figures",
+   "title": "A project's recorded figures",
+   "description": "mantra project figures (mantra.figure-list/v1alpha1): the current figures, or with all every one, each with its id, plotset and plot, builder, lifecycle state and what it supersedes. A figure of population or fit statistics has a resource per format (SVG, PNG) holding its recorded bytes. A figure that draws subjects' records (observations, residuals against records, random-effect estimates) has no resource unless the adapter's configuration allows subject-level resources.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id from mantra_project_list. Never a path."
+     },
+     "all": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
   }
  ]
 }

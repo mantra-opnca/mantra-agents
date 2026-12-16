@@ -1,5 +1,6 @@
-import { realpathSync, readFileSync, statSync } from "node:fs";
-import { isAbsolute } from "node:path";
+import { mkdirSync, realpathSync, readFileSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join } from "node:path";
 
 export type ToolGroup = "read" | "write";
 
@@ -14,6 +15,8 @@ export interface Limits {
   submitTimeoutMs: number;
   /** Bytes of one artifact the adapter will read to summarize or serve. */
   maxArtifactBytes: number;
+  /** Milliseconds one analysis the adapter waits for (a predictive check, an assessment, a drawing) may take. */
+  computeTimeoutMs: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -22,6 +25,7 @@ export const DEFAULT_LIMITS: Limits = {
   readTimeoutMs: 60_000,
   submitTimeoutMs: 30_000,
   maxArtifactBytes: 32 * 1024 * 1024,
+  computeTimeoutMs: 300_000,
 };
 
 export interface Config {
@@ -34,6 +38,11 @@ export interface Config {
   toolGroups: ToolGroup[];
   /** Whether a resource may serve a run artifact's exact bytes, which hold subject-level rows. */
   allowSubjectLevelResources: boolean;
+  /**
+   * Canonical directory, outside every project, where the adapter writes what a native command
+   * needs as a file: a run materialized as a bundle, a request document, an output it then reads.
+   */
+  workDir: string;
   limits: Limits;
 }
 
@@ -64,6 +73,7 @@ const KNOWN_KEYS = new Set([
   "bundle_roots",
   "tool_groups",
   "allow_subject_level_resources",
+  "work_dir",
   "limits",
 ]);
 
@@ -113,6 +123,7 @@ export function parseConfig(document: unknown): Config {
       read_timeout_ms: "readTimeoutMs",
       submit_timeout_ms: "submitTimeoutMs",
       max_artifact_bytes: "maxArtifactBytes",
+      compute_timeout_ms: "computeTimeoutMs",
     };
     for (const [key, value] of Object.entries(doc.limits as Record<string, unknown>)) {
       const field = names[key];
@@ -128,7 +139,21 @@ export function parseConfig(document: unknown): Config {
   if (allow !== undefined && typeof allow !== "boolean") {
     throw new ConfigError("'allow_subject_level_resources' must be true or false");
   }
-  return { mantra, projectRoots, bundleRoots, toolGroups, allowSubjectLevelResources: allow === true, limits };
+  let workDir: string;
+  if (doc.work_dir === undefined) {
+    // The default is lost on a reboot. A step that simulates a fit names the fit's bundle here, so
+    // a configuration that submits such steps again later should name a directory that stays.
+    const fallback = join(tmpdir(), "mantra-mcp-work");
+    mkdirSync(fallback, { recursive: true });
+    workDir = realpathSync(fallback);
+  } else {
+    workDir = canonicalDirectory(doc.work_dir, "work_dir");
+  }
+  for (const [i, root] of [...projectRoots, ...bundleRoots].entries()) {
+    const rel = workDir === root || workDir.startsWith(root + "/");
+    if (rel) throw new ConfigError(`'work_dir' is inside configured root ${i}; it must be outside every project and bundle root`);
+  }
+  return { mantra, projectRoots, bundleRoots, toolGroups, allowSubjectLevelResources: allow === true, workDir, limits };
 }
 
 export function loadConfig(path: string): Config {

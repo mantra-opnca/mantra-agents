@@ -9,6 +9,8 @@ import { isObject, Native, NATIVE_SCHEMAS, type Json, type JsonObject } from "./
 import { discoverProjects, OCCURRENCE_ID, resolveInside, resolveProject, SHA256_HEX, type ProjectEntry } from "./paths.ts";
 import { runResult } from "./result.ts";
 import { scrubLocal } from "@mantra/contract";
+import { registerAnalysisTools } from "./analysis.ts";
+import { registerAuthoringTools } from "./steps.ts";
 import { registerWriteTools } from "./write.ts";
 
 export const ADAPTER = { name: "mantra-mcp", version: "0.1.0" } as const;
@@ -29,7 +31,9 @@ export function ok(context: ServerContext, body: JsonObject, project?: ProjectEn
     { adapter: { ...ADAPTER }, mantra_version: context.native.mantraVersion, ...body },
     project,
   ) as JsonObject;
-  return { content: [{ type: "text", text: JSON.stringify(structured, null, 1) }], structuredContent: structured };
+  // A path under the work directory is the adapter's own and is never a host's to see.
+  const text = JSON.stringify(structured, null, 1).split(context.config.workDir).join("<work>");
+  return { content: [{ type: "text", text }], structuredContent: JSON.parse(text) as JsonObject };
 }
 
 /** `isError` is for a tool operation that failed. A report that describes a failed fit is a result. */
@@ -74,8 +78,6 @@ export const OUTPUT = {
   }),
 };
 
-const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
-
 const projectId = z.string().regex(OCCURRENCE_ID).describe("A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path.");
 const cursor = z.string().optional().describe("The next_cursor of an earlier page.");
 const limit = z.number().int().min(1).max(500).optional().describe("Rows per page; the adapter's page limit caps it.");
@@ -92,7 +94,7 @@ function identityOf(manifest: Json): Json {
   return out;
 }
 
-async function refsOf(native: Native, project: ProjectEntry): Promise<{ listing: JsonObject; refs: JsonObject }> {
+export async function refsOf(native: Native, project: ProjectEntry): Promise<{ listing: JsonObject; refs: JsonObject }> {
   const listing = await native.projectLs(project);
   if (!isObject(listing)) throw new ToolError("malformed_native_output", "mantra project ls did not print an object");
   const refsDoc = isObject(listing.refs) ? listing.refs : {};
@@ -103,7 +105,7 @@ async function refsOf(native: Native, project: ProjectEntry): Promise<{ listing:
 }
 
 /** A manifest by pinned id. A ref name is resolved once, here, and the pin it gave is returned. */
-async function showPinned(
+export async function showPinned(
   native: Native,
   project: ProjectEntry,
   idOrRef: string,
@@ -130,6 +132,25 @@ async function showPinned(
   if (!isObject(shown)) throw new ToolError("malformed_native_output", "mantra project show did not print an object");
   return { shown, resolved };
 }
+
+/** A revision's model package in the store, held to its recorded digest before anything reads it. */
+export async function revisionModel(native: Native, project: ProjectEntry, revisionId: string): Promise<{ path: string; model: JsonObject; sha256: string }> {
+  const { shown } = await showPinned(native, project, revisionId, false);
+  const manifest = isObject(shown.manifest) ? shown.manifest : {};
+  const model = isObject(manifest.model) ? manifest.model : {};
+  const digest = isObject(model.digest) ? model.digest : undefined;
+  if (!digest || typeof digest.hex !== "string" || typeof digest.size_bytes !== "number" || typeof digest.algorithm !== "string") {
+    throw new ToolError("malformed_native_output", "the revision names no model digest");
+  }
+  const read = await native.readObject(project, { algorithm: digest.algorithm, hex: digest.hex, size_bytes: digest.size_bytes });
+  if (read.state !== "verified") {
+    throw new ToolError("artifact", `the revision's model package is ${read.state} (${read.detail}); it was not read`);
+  }
+  return { path: native.objectPath(project, digest.hex), model, sha256: digest.hex };
+}
+
+export const REVISION_ID = /^rev:[0-9a-f]{64}$/;
+export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 export function buildServer(context: ServerContext): McpServer {
   const { config, native } = context;
@@ -281,31 +302,21 @@ export function buildServer(context: ServerContext): McpServer {
         "Runs mantra inspect-model on the model package of one revision, read from the project's store by its recorded digest and held to that digest first. Returns MANTRA's typed report.",
       inputSchema: z.strictObject({
         project_id: projectId,
-        revision_id: z.string().regex(/^rev:[0-9a-f]{64}$/).describe("A pinned revision id. A ref name is not accepted here."),
+        revision_id: z.string().regex(REVISION_ID).describe("A pinned revision id. A ref name is not accepted here."),
       }),
       annotations: READ_ONLY,
     },
     (input) =>
       guarded(async () => {
         const project = resolveProject(config, input.project_id);
-        const { shown } = await showPinned(native, project, input.revision_id, false);
-        const manifest = isObject(shown.manifest) ? shown.manifest : {};
-        const model = isObject(manifest.model) ? manifest.model : {};
-        const digest = isObject(model.digest) ? model.digest : undefined;
-        if (!digest || typeof digest.hex !== "string" || typeof digest.size_bytes !== "number" || typeof digest.algorithm !== "string") {
-          throw new ToolError("malformed_native_output", "the revision names no model digest");
-        }
-        const read = await native.readObject(project, { algorithm: digest.algorithm, hex: digest.hex, size_bytes: digest.size_bytes });
-        if (read.state !== "verified") {
-          throw new ToolError("artifact", `the revision's model package is ${read.state} (${read.detail}); it was not inspected`);
-        }
-        const report = await native.inspectModel(native.objectPath(project, digest.hex), project);
+        const { path, model, sha256 } = await revisionModel(native, project, input.revision_id);
+        const report = await native.inspectModel(path, project);
         return ok(
           context,
           {
             project_id: project.project_id,
             revision_id: input.revision_id,
-            model: { model_id: model.model_id ?? null, semantic_hash: model.semantic_hash ?? null, package_hash: model.package_hash ?? null, schema_version: model.schema_version ?? null, sha256: digest.hex },
+            model: { model_id: model.model_id ?? null, semantic_hash: model.semantic_hash ?? null, package_hash: model.package_hash ?? null, schema_version: model.schema_version ?? null, sha256 },
             report: isObject(report) ? boundedMembers(report, Math.floor(config.limits.maxResultBytes / 2)) : bounded(report, config.limits.maxResultBytes),
           },
           project,
@@ -455,7 +466,11 @@ export function buildServer(context: ServerContext): McpServer {
     },
   );
 
-  if (config.toolGroups.includes("write")) registerWriteTools(server, context);
+  registerAnalysisTools(server, context);
+  if (config.toolGroups.includes("write")) {
+    registerWriteTools(server, context);
+    registerAuthoringTools(server, context);
+  }
   return server;
 }
 

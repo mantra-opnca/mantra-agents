@@ -1,6 +1,6 @@
 # Tools and the MANTRA contracts behind them
 
-Checked against `mantra 0.1.0` at MANTRA commit `20d2a97e`.
+Checked against `mantra 0.1.0` at MANTRA commit `2f979571`.
 
 | Tool | MANTRA command or read | Native schema returned or read |
 | --- | --- | --- |
@@ -14,10 +14,21 @@ Checked against `mantra 0.1.0` at MANTRA commit `20d2a97e`.
 | `mantra_run_result` | `project runs`, `project show ATTEMPT --payloads`, `project show RUN --payloads`, then the fit artifact read from the store by kind (`fit_estimates`, `fit_stage_result`, `fit_pipeline_result`) and digest | `mantra.run-table`, `mantra.attempt`, `mantra.run-record`, `mantra.stage-result`, `mantra.fit-pipeline-result` (all `v1alpha1`) |
 | `mantra_submit_step` | `mantra project submit --step STEP_DIR`, the step directory found under the project by its name | `mantra.step-receipt/v1alpha1` |
 | `mantra_cancel_job` | `mantra job status`, then `mantra job cancel --project DIR JOB` | `mantra.job-status/v1alpha1` |
+| `mantra_model_read` | `mantra model show --format json [--view map]`, `model status`, `model review`, `model check`, on the revision's model object held to its digest | the command's report (`mantra.model-map/v1alpha2` for the map) |
+| `mantra_model_explain` | `mantra model explain --format json TOPIC [KIND]` | the explanation |
+| `mantra_objective_decomposition` | `mantra project materialize`, `verify-bundle`, then `mantra objective-decomposition BUNDLE --format json --subjects 0 [--against BUNDLE]` | `mantra.objective-decomposition-report/v1alpha1` |
+| `mantra_identifiability` | materialize, then `mantra identifiability MODEL EVENTS --request FILE [--fit-report ESTIMATES]`, model and events being the bundle's own | `mantra.identifiability-request/v1alpha1` in, `mantra.identifiability-report/v1alpha1` out |
+| `mantra_predictive_check` | materialize both runs, then `mantra vpc` or `mantra nca-check MODEL EVENTS --fit BUNDLE --simulation BUNDLE --request FILE` | `mantra.vpc-summary/v1alpha1`, or the NCA check's summary |
+| `mantra_figures` | `mantra project figures [--all]` | `mantra.figure-list/v1alpha1` |
+| figure resource | `mantra project figures --all`, then `mantra project export-figure --format svg|png` | the export's bytes, verified by MANTRA against the figure's manifest |
+| `mantra_new_step` | `mantra project new-step --revision REV --view VIEW --command fit|simulate|explore|evaluate-population [--request request=FILE] NAME [-- FLAGS]`, the flags built from typed fields; a `fit_run` is materialized first and passed as `--fit` or `--fit-report` | `mantra.step/v1alpha1`, `mantra.step-analysis/v1alpha1` |
+| `mantra_transform_revision` | `mantra project transform --op @FILE [--note] [--name] REV` | `mantra.model-revision/v1alpha1` |
+| `mantra_add_starter_plotset` | `mantra project starter-plotset --kind fit-diagnostics --fit ATTEMPT [--simulation ATTEMPT --vpc-request FILE]`, then `mantra project add-plotset` | `mantra.plotset/v1alpha1` |
+| `mantra_render_plotset` | `mantra project render-plotset [--plot NAME] PLOTSET` (exit 1 with a record is a result) | `mantra.plotset-render/v1alpha1` |
 
-Not exposed, on purpose: `fit`, `simulate`, `fit-pipeline` and every other command that takes
-model and data paths directly; `project init|add-model|add-data|new-step|set-ref|record-attempt`;
-`project submit --wait`. An analysis is submitted as a step a person or MANTRA already wrote.
+Not exposed, on purpose: a command that takes model and data paths from the caller;
+`project init|add-model|add-data|set-ref|record-attempt`; `project submit --wait`; a raw
+`json_patch`. A model and its data are reached through a revision, a view or a recorded run.
 
 ## Gaps on MANTRA's side
 
@@ -43,3 +54,10 @@ MANTRA; none is filed as an issue yet.
    agent answers, so a script accepts a proposal. (mantra#335, mantra#430)
 8. Closed at MANTRA `2f979571`: the `v1alpha2` request's `reported` gives each artifact's own fit
    record, its `converged` flag included. (mantra#335)
+9. **Commands that write no bundle cannot be steps.** `vpc`, `nca-check`, `identifiability` and
+   `objective-decomposition` are not among `new-step`'s commands, so their results are not
+   recorded in a project. The adapter runs them on a materialized run and returns the report;
+   a VPC is kept only as a plotset's figure.
+10. **A step that simulates a fit names the fit by a path.** `simulate --fit` takes a bundle
+    directory, so the step's analysis holds the path of the adapter's materialized copy. A
+    `--fit RUN` resolved by the project would make such a step portable.

@@ -1,0 +1,20 @@
+{
+  "schema_version": "mantra.identifiability-request/v1alpha1",
+  "mode": "post_fit",
+  "operator": {
+    "kind": "laplace_observed_hessian",
+    "block": "full_theta"
+  },
+  "censoring": "treat_as_observed_design_approximation",
+  "post_fit": {
+    "directional_probe": {
+      "directions": 3,
+      "steps": [
+        -2.0,
+        -1.0,
+        1.0,
+        2.0
+      ]
+    }
+  }
+}

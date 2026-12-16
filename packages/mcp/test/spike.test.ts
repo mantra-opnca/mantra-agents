@@ -32,8 +32,14 @@ describe("the stdio spike (#311 Stage 0)", () => {
     const { tools } = await session.client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "mantra_capabilities",
+      "mantra_figures",
+      "mantra_identifiability",
       "mantra_inspect_model",
       "mantra_job_status",
+      "mantra_model_explain",
+      "mantra_model_read",
+      "mantra_objective_decomposition",
+      "mantra_predictive_check",
       "mantra_project_list",
       "mantra_project_runs",
       "mantra_project_show",
