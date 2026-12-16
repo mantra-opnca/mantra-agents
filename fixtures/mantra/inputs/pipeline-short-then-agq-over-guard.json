@@ -1,0 +1,5 @@
+{"schema_version": "mantra.fit-pipeline-request/v1alpha1",
+ "stages": [
+  {"id": "short", "optimizer": "rtr", "config": {"max_iterations": 1}, "continuation": "allow_finite_seed"},
+  {"id": "agq", "optimizer": "rtr", "from": "short", "config": {"max_iterations": 20, "marginal_approximation": {"kind": "adaptive_gauss_hermite_continuous", "nodes_per_dimension": 5}}}
+ ]}

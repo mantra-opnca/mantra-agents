@@ -115,8 +115,10 @@ function pipelineResult(doc: JsonObject, each: number): JsonObject {
       if (outcome.kind === "ran" && isObject(outcome.result) && isObject(outcome.result.header)) {
         Object.assign(entry, stageHeader(outcome.result.header, each));
       } else {
+        // A stage not run states its `reason`; a failed one its `message` and what it cost.
         if ("reason" in outcome) entry.reason = bounded(outcome.reason ?? null, each);
-        if ("error" in outcome) entry.error = bounded(outcome.error ?? null, each);
+        if ("message" in outcome) entry.message = bounded(outcome.message ?? null, each);
+        if (isObject(outcome.cost)) entry.cost = pick(outcome.cost, ["iterations", "objective_evaluations", "gradient_evaluations", "wall_seconds"]);
       }
       return entry;
     }),

@@ -23,6 +23,8 @@ export interface Scenario {
   failedAttempt: string;
   /** An attempt ingested from a pipeline bundle whose second stage did not run. */
   pipelineAttempt: string;
+  /** An attempt ingested from a pipeline bundle whose second stage failed: its adaptive grid is over the declared guard. */
+  failedStageAttempt: string;
   /** A job with a supervisor record, no exit record and no live supervisor. */
   unknownJob: string;
   /** A ref that pointed at the converged attempt and was then moved to the unconverged one. */
@@ -84,6 +86,13 @@ async function build(): Promise<Scenario> {
   const ingested = await run("project", "record-attempt", "--project", project, "--bundle", pipelineBundle);
   const pipelineAttempt: string = ingested.attempt_id ?? ingested.attempt?.attempt_id;
 
+  // A pipeline whose second stage fails before it has a result: a 5-node grid over three random
+  // effects is 125 nodes per subject, over the guard this run declares.
+  const failedStageBundle = join(bundlesRoot, "pipeline-failed-stage");
+  await run("fit-pipeline", model, events, join(INPUTS, "pipeline-short-then-agq-over-guard.json"), "--max-quadrature-points", "10", "--bundle", failedStageBundle);
+  const ingestedFailed = await run("project", "record-attempt", "--project", project, "--bundle", failedStageBundle);
+  const failedStageAttempt: string = ingestedFailed.attempt_id ?? ingestedFailed.attempt?.attempt_id;
+
   // A job whose supervisor is gone without an exit record: `unknown`, never a success or a failure.
   const unknownJob = "fit-20200101-000000-dead";
   const unknownDir = join(project, "jobs", unknownJob);
@@ -121,6 +130,7 @@ async function build(): Promise<Scenario> {
     shortAttempt: short.attempt_id,
     failedAttempt: failed.attempt_id,
     pipelineAttempt,
+    failedStageAttempt,
     unknownJob,
     movedRef,
     bundlesRoot,

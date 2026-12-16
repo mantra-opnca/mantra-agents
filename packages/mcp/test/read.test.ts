@@ -23,12 +23,12 @@ describe("projects and identity", () => {
     const list = await ok(session, "mantra_project_list");
     expect(list.projects).toEqual([expect.objectContaining({ project_id: s.projectId, name: "study", root_index: 0 })]);
     const one = await ok(session, "mantra_project_list", P());
-    expect(one.manifest_counts.attempts).toBe(4);
-    expect(one.manifest_counts.runs).toBe(3);
+    expect(one.manifest_counts.attempts).toBe(5);
+    expect(one.manifest_counts.runs).toBe(4);
     expect(one.refs.refs[s.movedRef].id).toBe(s.shortAttempt);
     const attempts = await ok(session, "mantra_project_list", { ...P(), kind: "attempts", limit: 3 });
     expect(attempts.items.length).toBe(3);
-    expect(attempts.total).toBe(4);
+    expect(attempts.total).toBe(5);
     expect(attempts.next_cursor).toBe("o:3");
     expect(attempts.items[0].attempt_id).toBeDefined();
     expect(attempts.items[0].environment).toBeUndefined();
@@ -43,7 +43,7 @@ describe("projects and identity", () => {
   test("the run table keeps every attempt as a row, failed and partial ones included, and pages in order", async () => {
     const all = await ok(session, "mantra_project_runs", P());
     expect(all.native_schema).toBe("mantra.run-table/v1alpha1");
-    expect(all.total).toBe(4);
+    expect(all.total).toBe(5);
     const byId = new Map<string, any>(all.rows.map((r: any) => [r.attempt_id, r]));
     expect(byId.get(s.okAttempt).result).toMatchObject({ objective_name: "LaplaceContinuous", converged: true });
     expect(byId.get(s.shortAttempt)).toMatchObject({ execution_state: "completed", scientific_status: "partial" });
@@ -51,10 +51,15 @@ describe("projects and identity", () => {
     expect(byId.get(s.failedAttempt)).toMatchObject({ execution_state: "failed", result_note: "no result was recorded" });
     expect(byId.get(s.failedAttempt).run_id).toBeUndefined();
     expect(byId.get(s.failedAttempt).scientific_status).toBeUndefined();
-    const first = await ok(session, "mantra_project_runs", { ...P(), limit: 2 });
-    const second = await ok(session, "mantra_project_runs", { ...P(), limit: 2, cursor: first.next_cursor });
-    expect([...first.rows, ...second.rows].map((r: any) => r.attempt_id)).toEqual(all.rows.map((r: any) => r.attempt_id));
-    expect(second.next_cursor).toBeNull();
+    const paged: any[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const page: any = await ok(session, "mantra_project_runs", { ...P(), limit: 2, ...(cursor ? { cursor } : {}) });
+      expect(page.rows.length).toBeLessThanOrEqual(2);
+      paged.push(...page.rows);
+      cursor = page.next_cursor;
+    } while (cursor);
+    expect(paged.map((r) => r.attempt_id)).toEqual(all.rows.map((r: any) => r.attempt_id));
   });
 
   test("a ref is resolved to the pin it holds now, and the pin is what is returned", async () => {
@@ -192,6 +197,25 @@ describe("results: execution, artifact and science stay three things", () => {
     expect(r.scientific_status).not.toBe("success");
   });
 
+  test("a failed stage stays in the denominator with its own message, and nothing stands in for it", async () => {
+    const r = await ok(session, "mantra_run_result", { ...P(), attempt_id: s.failedStageAttempt });
+    expect(r.result.artifact_kind).toBe("fit_pipeline_result");
+    expect(r.result.denominators).toEqual({ planned: 2, ran: 1, failed: 1, not_run: 0 });
+    // The stage that ran is not promoted to the pipeline's result.
+    expect(r.result.authoritative_stage).toBeNull();
+    expect(r.result.stages[0]).toMatchObject({ stage_id: "short", outcome: "ran", objective_name: "LaplaceContinuous", converged: false });
+    const failed = r.result.stages[1];
+    expect(failed).toMatchObject({ stage_id: "agq", outcome: "failed" });
+    expect(failed.message).toContain("125 nodes per subject exceeds the declared");
+    expect(failed.cost).toMatchObject({ iterations: 0, objective_evaluations: 0 });
+    // A failed stage has no objective, convergence flag or estimate to report.
+    for (const key of ["objective_name", "converged", "terminal_reason"]) expect(key in failed).toBe(false);
+    // The three standings, as MANTRA recorded them: the command ended, the result is partial.
+    expect(r.scientific_status).toBe("partial");
+    expect(r.failures_count).toBe(1);
+    expect(r.scientific_status).not.toBe("success");
+  });
+
   test("subject-level rows are withheld from the summary, and counts are kept", async () => {
     const r = await ok(session, "mantra_run_result", { ...P(), attempt_id: s.okAttempt });
     const text = JSON.stringify(r);
@@ -299,7 +323,7 @@ describe("limits", () => {
       expect(shown.manifest.keys).toContain("artifacts");
       const runs = await ok(small, "mantra_project_runs", { ...P(), limit: 500 });
       expect(runs.rows.length).toBe(2);
-      expect(runs.total).toBe(4);
+      expect(runs.total).toBe(5);
       expect(runs.next_cursor).toBe("o:2");
     } finally {
       await small.close();

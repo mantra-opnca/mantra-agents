@@ -92,7 +92,7 @@ export interface AgentResponse {
   proposals: Proposal[];
 }
 
-const ajv = new Ajv2020({ allErrors: true, strict: false });
+const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
 const validateRequest = ajv.compile(requestSchema);
 const validateResponseDocument = ajv.compile(responseSchema);
 
