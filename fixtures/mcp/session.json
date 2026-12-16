@@ -1,0 +1,990 @@
+{
+ "mantra_revision": "20d2a97e",
+ "client": "@modelcontextprotocol/client 2.5.0",
+ "exchanges": [
+  {
+   "what": "capabilities",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_capabilities",
+     "arguments": {}
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "supported_mantra_versions": [
+      "0.1.0"
+     ],
+     "tool_groups": [
+      "read"
+     ],
+     "project_roots": [
+      {
+       "index": 0,
+       "name": "projects"
+      }
+     ],
+     "bundle_roots": [
+      {
+       "index": 0,
+       "name": "bundles"
+      }
+     ],
+     "native_schemas": [
+      "mantra.project/v1alpha1",
+      "mantra.project-refs/v1alpha1",
+      "mantra.run-table/v1alpha1",
+      "mantra.attempt/v1alpha1",
+      "mantra.run-record/v1alpha1",
+      "mantra.job-status/v1alpha1",
+      "mantra.step-receipt/v1alpha1",
+      "mantra.fit-pipeline-result/v1alpha1",
+      "mantra.stage-result/v1alpha1"
+     ],
+     "subject_level_resources": false,
+     "limits": {
+      "max_result_bytes": 65536,
+      "max_page_size": 50,
+      "max_artifact_bytes": 33554432
+     }
+    }
+   }
+  },
+  {
+   "what": "project list",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_project_list",
+     "arguments": {}
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schema": "mantra.project/v1alpha1",
+     "projects": [
+      {
+       "project_id": "proj-20261216-020845-1c90",
+       "name": "study",
+       "created_at": "2026-12-16T02:08:45Z",
+       "root_index": 0
+      }
+     ],
+     "total": 1,
+     "next_cursor": null
+    }
+   }
+  },
+  {
+   "what": "run table",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_project_runs",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schema": "mantra.run-table/v1alpha1",
+     "project_id": "proj-20261216-020845-1c90",
+     "rows": [
+      {
+       "attempt_id": "fit-20261216-020845-bbf0",
+       "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e",
+       "fingerprint": "afp1:d043024233bf747913f2044cf801fc44981892b0c4e46c6cc0370cc31944c150",
+       "command": "fit",
+       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "execution_state": "completed",
+       "scientific_status": "success",
+       "run_id": "run-fit-20261216-020845-bbf0",
+       "result": {
+        "objective_name": "LaplaceContinuous",
+        "objective": -32.98432451841072,
+        "converged": true,
+        "stopped_at_noise_floor": false
+       },
+       "warnings_count": 0,
+       "failures_count": 0
+      },
+      {
+       "attempt_id": "fit-20261216-020846-a8d8",
+       "analysis_id": "an:954c2d7ed5a697382d02a2eebc784964e985ffe9ed0086c1333d5390cde7e357",
+       "fingerprint": "afp1:f29319d1a9d553779118f489fbbedaff640e9e2759c84febe5bac1b333494d91",
+       "command": "fit",
+       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "attempt_names": [
+        "selected"
+       ],
+       "execution_state": "completed",
+       "scientific_status": "partial",
+       "run_id": "run-fit-20261216-020846-a8d8",
+       "result": {
+        "objective_name": "LaplaceContinuous",
+        "objective": -28.93464088645177,
+        "converged": false,
+        "stopped_at_noise_floor": false
+       },
+       "warnings_count": 1,
+       "failures_count": 0
+      },
+      {
+       "attempt_id": "fit-20261216-020846-e970",
+       "analysis_id": "an:2e046a334f42bb0ae113fe6bd6747293a75af0c816f07fdbffef09e89532c93f",
+       "fingerprint": "afp1:ba0bf1720ed3a91e112e15f5637afece22c920533a928fc1feb42b5d50841627",
+       "command": "fit",
+       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "execution_state": "failed",
+       "result_note": "no result was recorded",
+       "warnings_count": 0,
+       "failures_count": 0
+      },
+      {
+       "attempt_id": "import-20261216-020847-12d0",
+       "analysis_id": "an:214097747ae093b55f7a617e9850ea2575b5d4dbb671c2d3bce6b758add78181",
+       "fingerprint": "afp1:8b185d1ed3aa37d373e1b878adf5baea1f80445a165ce7ae0181c08f46a128b7",
+       "command": "fit-pipeline",
+       "revision_id": "rev:df7422cc9369cf6f91ebdbacc51b3719767ef83cbb2877e653b556d201fc27ff",
+       "view_id": "view:ced9295988c816e3c61eb12d0db48027ee1d79231b99912e71b2a6ad449b3df4",
+       "execution_state": "partial",
+       "scientific_status": "partial",
+       "run_id": "run-run-20261216020847-d4bf",
+       "warnings_count": 1,
+       "failures_count": 1
+      }
+     ],
+     "total": 4,
+     "next_cursor": null
+    }
+   }
+  },
+  {
+   "what": "a converged fit",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_run_result",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020845-bbf0"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schemas": [
+      "mantra.run-table/v1alpha1",
+      "mantra.attempt/v1alpha1",
+      "mantra.run-record/v1alpha1"
+     ],
+     "identity": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020845-bbf0",
+      "run_id": "run-fit-20261216-020845-bbf0",
+      "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e",
+      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+      "fingerprint": "afp1:d043024233bf747913f2044cf801fc44981892b0c4e46c6cc0370cc31944c150",
+      "command": "fit"
+     },
+     "execution_state": "completed",
+     "execution": {
+      "state": "completed",
+      "started_at": "2026-12-16T02:08:45Z",
+      "ended_at": "2026-12-16T02:08:45Z",
+      "exit": {
+       "code": 0,
+       "kind": "exited"
+      }
+     },
+     "scientific_status": "success",
+     "warnings_count": 0,
+     "failures_count": 0,
+     "failure": null,
+     "runtime": {},
+     "run_table_result": {
+      "objective_name": "LaplaceContinuous",
+      "objective": -32.98432451841072,
+      "converged": true,
+      "stopped_at_noise_floor": false
+     },
+     "run_record": {
+      "run_id": "run-fit-20261216-020845-bbf0",
+      "bundle_id": "fit-20261216-020845-bbf0",
+      "command": "fit",
+      "created_at": "2026-12-16T02:08:45Z",
+      "engine_version": "0.1.0",
+      "status": "success",
+      "warnings_count": 0,
+      "failures_count": 0
+     },
+     "artifact_state": {
+      "run_record": "present",
+      "payloads": [
+       {
+        "kind": "fit_estimates",
+        "path": "estimates.json",
+        "sha256": "71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da",
+        "size_bytes": 215137,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da"
+       },
+       {
+        "kind": "fit_configuration",
+        "path": "configuration.json",
+        "sha256": "f5eff1f0d56802b66a02071bc7a76c4c0bab8a0f53cd0010876902b14fc479d9",
+        "size_bytes": 215,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/f5eff1f0d56802b66a02071bc7a76c4c0bab8a0f53cd0010876902b14fc479d9"
+       },
+       {
+        "kind": "population_evaluation",
+        "path": "subject-results.json",
+        "sha256": "09285a88223b1792103f284219e249fce944f7334fe2db7debce4122f73db34b",
+        "size_bytes": 35032,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/09285a88223b1792103f284219e249fce944f7334fe2db7debce4122f73db34b"
+       },
+       {
+        "kind": "population_diagnostics",
+        "path": "diagnostics.json",
+        "sha256": "ed84b8ed532cad53f8f3be859b3a8d44eb203c29501217e048122cdb43b8e581",
+        "size_bytes": 48324,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ed84b8ed532cad53f8f3be859b3a8d44eb203c29501217e048122cdb43b8e581"
+       },
+       {
+        "kind": "parameter_uncertainty_request",
+        "path": "uncertainty-request.json",
+        "sha256": "ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa",
+        "size_bytes": 372,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
+       },
+       {
+        "kind": "parameter_uncertainty_report",
+        "path": "parameter-uncertainty.json",
+        "sha256": "0d0fa2cb853c0c0014ba0d54d58699c7f76d4e821b8682da7be28d197a464232",
+        "size_bytes": 58053,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/0d0fa2cb853c0c0014ba0d54d58699c7f76d4e821b8682da7be28d197a464232"
+       }
+      ],
+      "result_artifact": {
+       "kind": "fit_estimates",
+       "sha256": "71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da",
+       "read": "verified"
+      }
+     },
+     "result": {
+      "artifact_kind": "fit_estimates",
+      "latent_structure": "single_level",
+      "optimizer": "riemannian_trust_region_product_manifold",
+      "laplace_gradient_backend": "full_implicit_closure",
+      "metric": "Riemannian trust-region (Steihaug-Toint tCG) on product manifold with Fisher information metric and exact implicit-function-theorem Hessian",
+      "objective_name": "LaplaceContinuous",
+      "objective": -32.98432451841072,
+      "converged": true,
+      "terminal_reason": null,
+      "stopped_at_noise_floor": null,
+      "population_evaluation": {
+       "objective_name": "LaplaceContinuous",
+       "status": "converged",
+       "objective": -32.98432451841072,
+       "total_subjects": 8,
+       "evaluated_subjects": 8,
+       "failed_subjects": 0
+      },
+      "iterations": {
+       "count": 7,
+       "last": {
+        "iteration": 6,
+        "objective": -32.98432451841072,
+        "gradient_norm": 4.518852686046765e-8,
+        "step": 0.0013318566939933693,
+        "trust_region_radius": 4,
+        "used_curvature_fallback": false,
+        "evaluations": {
+         "objective": 1,
+         "trial": 1,
+         "gradient": 1,
+         "metric": 1
+        }
+       }
+      },
+      "boundary_diagnostics": [],
+      "conditional_hessian_audit": null,
+      "block_evaluations": null,
+      "fit_metric_provenance": null,
+      "saddle_audit": null,
+      "uncertainty_unavailable": null,
+      "uncertainty": {
+       "status": "ok",
+       "qualification": {
+        "qualified": true,
+        "fit": {
+         "converged": true,
+         "total_subjects": 8,
+         "evaluated_subjects": 8,
+         "failed_subjects": 0,
+         "all_subjects_evaluated": true,
+         "no_subject_failures": true,
+         "no_boundary_diagnostics": true,
+         "failures": [],
+         "boundary_diagnostics": []
+        },
+        "metric": "positive_definite",
+        "draws": null,
+        "d_ofv": null
+       },
+       "counts": {
+        "requested": 0,
+        "evaluated": 0,
+        "successful": 0,
+        "failed": 0
+       },
+       "metric_spectrum": {
+        "operator": "full observed Laplace Hessian",
+        "outcome": "positive_definite"
+       },
+       "diagnostics": []
+      },
+      "not_summarized": [
+       "model",
+       "diagnostics",
+       "objective_decomposition"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "what": "a completed, unconverged fit (partial)",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_run_result",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020846-a8d8"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schemas": [
+      "mantra.run-table/v1alpha1",
+      "mantra.attempt/v1alpha1",
+      "mantra.run-record/v1alpha1"
+     ],
+     "identity": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020846-a8d8",
+      "run_id": "run-fit-20261216-020846-a8d8",
+      "analysis_id": "an:954c2d7ed5a697382d02a2eebc784964e985ffe9ed0086c1333d5390cde7e357",
+      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+      "fingerprint": "afp1:f29319d1a9d553779118f489fbbedaff640e9e2759c84febe5bac1b333494d91",
+      "command": "fit"
+     },
+     "execution_state": "completed",
+     "execution": {
+      "state": "completed",
+      "started_at": "2026-12-16T02:08:46Z",
+      "ended_at": "2026-12-16T02:08:46Z",
+      "exit": {
+       "code": 0,
+       "kind": "exited"
+      }
+     },
+     "scientific_status": "partial",
+     "warnings_count": 1,
+     "failures_count": 0,
+     "failure": null,
+     "runtime": {},
+     "run_table_result": {
+      "objective_name": "LaplaceContinuous",
+      "objective": -28.93464088645177,
+      "converged": false,
+      "stopped_at_noise_floor": false
+     },
+     "run_record": {
+      "run_id": "run-fit-20261216-020846-a8d8",
+      "bundle_id": "fit-20261216-020846-a8d8",
+      "command": "fit",
+      "created_at": "2026-12-16T02:08:46Z",
+      "engine_version": "0.1.0",
+      "status": "partial",
+      "warnings_count": 1,
+      "failures_count": 0
+     },
+     "artifact_state": {
+      "run_record": "present",
+      "payloads": [
+       {
+        "kind": "fit_estimates",
+        "path": "estimates.json",
+        "sha256": "c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa",
+        "size_bytes": 192519,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa"
+       },
+       {
+        "kind": "fit_configuration",
+        "path": "configuration.json",
+        "sha256": "0c3b49dd8415b4fa024d2dc8b8ca37b8744426e2182a6e52da1f16bf43fc2f6b",
+        "size_bytes": 214,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/0c3b49dd8415b4fa024d2dc8b8ca37b8744426e2182a6e52da1f16bf43fc2f6b"
+       },
+       {
+        "kind": "population_evaluation",
+        "path": "subject-results.json",
+        "sha256": "dae71158f14ef1c8182d60101ae0282676510971f021b4c954a28c8b34cebc55",
+        "size_bytes": 35009,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/dae71158f14ef1c8182d60101ae0282676510971f021b4c954a28c8b34cebc55"
+       },
+       {
+        "kind": "population_diagnostics",
+        "path": "diagnostics.json",
+        "sha256": "e8ec29393b1a21605a7b46e2dd3942ba942bbc4c9c60aa68d11a52446cf8fa2d",
+        "size_bytes": 48322,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/e8ec29393b1a21605a7b46e2dd3942ba942bbc4c9c60aa68d11a52446cf8fa2d"
+       },
+       {
+        "kind": "parameter_uncertainty_request",
+        "path": "uncertainty-request.json",
+        "sha256": "ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa",
+        "size_bytes": 372,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
+       },
+       {
+        "kind": "parameter_uncertainty_report",
+        "path": "parameter-uncertainty.json",
+        "sha256": "542ca2d8762f846b07875a89931e88c9cf28fc48cf9284b3e80a3ca9348608bf",
+        "size_bytes": 57951,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/542ca2d8762f846b07875a89931e88c9cf28fc48cf9284b3e80a3ca9348608bf"
+       }
+      ],
+      "result_artifact": {
+       "kind": "fit_estimates",
+       "sha256": "c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa",
+       "read": "verified"
+      }
+     },
+     "result": {
+      "artifact_kind": "fit_estimates",
+      "latent_structure": "single_level",
+      "optimizer": "riemannian_trust_region_product_manifold",
+      "laplace_gradient_backend": "full_implicit_closure",
+      "metric": "Riemannian trust-region (Steihaug-Toint tCG) on product manifold with Fisher information metric and exact implicit-function-theorem Hessian",
+      "objective_name": "LaplaceContinuous",
+      "objective": -28.93464088645177,
+      "converged": false,
+      "terminal_reason": null,
+      "stopped_at_noise_floor": null,
+      "population_evaluation": {
+       "objective_name": "LaplaceContinuous",
+       "status": "converged",
+       "objective": -28.93464088645177,
+       "total_subjects": 8,
+       "evaluated_subjects": 8,
+       "failed_subjects": 0
+      },
+      "iterations": {
+       "count": 1,
+       "last": {
+        "iteration": 0,
+        "objective": -28.93464088645177,
+        "gradient_norm": 1.9405798490592219,
+        "step": 0.9999999999999998,
+        "trust_region_radius": 1,
+        "used_curvature_fallback": false,
+        "evaluations": {
+         "objective": 2,
+         "trial": 1,
+         "gradient": 2,
+         "metric": 2
+        }
+       }
+      },
+      "boundary_diagnostics": [],
+      "conditional_hessian_audit": null,
+      "block_evaluations": null,
+      "fit_metric_provenance": null,
+      "saddle_audit": null,
+      "uncertainty_unavailable": null,
+      "uncertainty": {
+       "status": "warning",
+       "qualification": {
+        "qualified": false,
+        "fit": {
+         "converged": false,
+         "total_subjects": 8,
+         "evaluated_subjects": 8,
+         "failed_subjects": 0,
+         "all_subjects_evaluated": true,
+         "no_subject_failures": true,
+         "no_boundary_diagnostics": true,
+         "failures": [],
+         "boundary_diagnostics": []
+        },
+        "metric": "positive_definite",
+        "draws": null,
+        "d_ofv": null
+       },
+       "counts": {
+        "requested": 0,
+        "evaluated": 0,
+        "successful": 0,
+        "failed": 0
+       },
+       "metric_spectrum": {
+        "operator": "full observed Laplace Hessian",
+        "outcome": "positive_definite"
+       },
+       "diagnostics": [
+        {
+         "code": "parameter_uncertainty_unqualified",
+         "status": "warning",
+         "message": "parameter uncertainty did not satisfy every enabled fit, metric, draw, and dOFV qualification condition",
+         "context": {}
+        }
+       ]
+      },
+      "not_summarized": [
+       "model",
+       "diagnostics",
+       "objective_decomposition"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "what": "a failed attempt with no result",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_run_result",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020846-e970"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schemas": [
+      "mantra.run-table/v1alpha1",
+      "mantra.attempt/v1alpha1"
+     ],
+     "identity": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "fit-20261216-020846-e970",
+      "analysis_id": "an:2e046a334f42bb0ae113fe6bd6747293a75af0c816f07fdbffef09e89532c93f",
+      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
+      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+      "fingerprint": "afp1:ba0bf1720ed3a91e112e15f5637afece22c920533a928fc1feb42b5d50841627",
+      "command": "fit"
+     },
+     "execution_state": "failed",
+     "execution": {
+      "state": "failed",
+      "started_at": "2026-12-16T02:08:46Z",
+      "ended_at": "2026-12-16T02:08:46Z",
+      "exit": {
+       "code": 1,
+       "kind": "exited"
+      }
+     },
+     "scientific_status": null,
+     "warnings_count": 0,
+     "failures_count": 0,
+     "failure": "validation error: npag estimates the DiscreteMixingContinuous support distribution, whose result is a stage result and not a marginal fit: run it through mantra_fit::fit_support_distribution or mantra_fit::stage::fit_stage (issue #304)",
+     "runtime": {},
+     "run_table_result": null,
+     "artifact_state": {
+      "run_record": "none_recorded",
+      "payloads": []
+     },
+     "result": null,
+     "note": "This attempt recorded no run. Its execution state and failure are above; there is no result to report, and none is inferred."
+    }
+   }
+  },
+  {
+   "what": "a pipeline whose second stage did not run",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_run_result",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "import-20261216-020847-12d0"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schemas": [
+      "mantra.run-table/v1alpha1",
+      "mantra.attempt/v1alpha1",
+      "mantra.run-record/v1alpha1"
+     ],
+     "identity": {
+      "project_id": "proj-20261216-020845-1c90",
+      "attempt_id": "import-20261216-020847-12d0",
+      "run_id": "run-run-20261216020847-d4bf",
+      "analysis_id": "an:214097747ae093b55f7a617e9850ea2575b5d4dbb671c2d3bce6b758add78181",
+      "revision_id": "rev:df7422cc9369cf6f91ebdbacc51b3719767ef83cbb2877e653b556d201fc27ff",
+      "view_id": "view:ced9295988c816e3c61eb12d0db48027ee1d79231b99912e71b2a6ad449b3df4",
+      "fingerprint": "afp1:8b185d1ed3aa37d373e1b878adf5baea1f80445a165ce7ae0181c08f46a128b7",
+      "command": "fit-pipeline"
+     },
+     "execution_state": "partial",
+     "execution": {
+      "state": "partial",
+      "started_at": "2026-12-16T02:08:47Z",
+      "ended_at": "2026-12-16T02:08:47Z"
+     },
+     "scientific_status": "partial",
+     "warnings_count": 1,
+     "failures_count": 1,
+     "failure": null,
+     "runtime": {},
+     "run_table_result": null,
+     "run_record": {
+      "run_id": "run-run-20261216020847-d4bf",
+      "bundle_id": "run-20261216020847-d4bf",
+      "command": "fit-pipeline",
+      "created_at": "2026-12-16T02:08:47Z",
+      "engine_version": "0.1.0",
+      "status": "partial",
+      "warnings_count": 1,
+      "failures_count": 1
+     },
+     "artifact_state": {
+      "run_record": "present",
+      "payloads": [
+       {
+        "kind": "fit_pipeline_request",
+        "path": "pipeline-request.json",
+        "sha256": "c98c33f54b12388a80cf9ae2056f06a40f3588a060f90a610041b14562e37521",
+        "size_bytes": 239,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c98c33f54b12388a80cf9ae2056f06a40f3588a060f90a610041b14562e37521"
+       },
+       {
+        "kind": "fit_pipeline_result",
+        "path": "pipeline-result.json",
+        "sha256": "baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c",
+        "size_bytes": 186766,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c"
+       },
+       {
+        "kind": "fit_stage_result",
+        "path": "stage-short.json",
+        "sha256": "c31b0b29f6b952ed284573437acd739820b254761e565927e86d2b17b41c9f3f",
+        "size_bytes": 151070,
+        "state": "present",
+        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c31b0b29f6b952ed284573437acd739820b254761e565927e86d2b17b41c9f3f"
+       }
+      ],
+      "result_artifact": {
+       "kind": "fit_pipeline_result",
+       "sha256": "baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c",
+       "read": "verified"
+      }
+     },
+     "result": {
+      "artifact_kind": "fit_pipeline_result",
+      "authoritative_stage": null,
+      "denominators": {
+       "planned": 2,
+       "ran": 1,
+       "failed": 0,
+       "not_run": 1
+      },
+      "stages": [
+       {
+        "stage_id": "short",
+        "outcome": "ran",
+        "objective_name": "LaplaceContinuous",
+        "optimizer": "riemannian_trust_region_product_manifold",
+        "converged": false,
+        "terminal_reason": "not_converged",
+        "finite_accepted_point": true,
+        "metric": "Riemannian trust-region (Steihaug-Toint tCG) on product manifold with Fisher information metric and exact implicit-function-theorem Hessian",
+        "standing": {
+         "objective": -28.93464088645177,
+         "total_subjects": 8,
+         "failed_subjects": 0
+        },
+        "boundary_diagnostics": []
+       },
+       {
+        "stage_id": "laplace",
+        "outcome": "not_run",
+        "reason": "an earlier stage failed and its policy stops the pipeline"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "what": "a job whose state is unknown",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_job_status",
+     "arguments": {
+      "project_id": "proj-20261216-020845-1c90",
+      "job_id": "fit-20200101-000000-dead"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "native_schema": "mantra.job-status/v1alpha1",
+     "project_id": "proj-20261216-020845-1c90",
+     "job_id": "fit-20200101-000000-dead",
+     "execution_state": "unknown",
+     "unreadable": null,
+     "status": {
+      "schema_version": "mantra.job-status/v1alpha1",
+      "directory": {
+       "withheld": "local_path"
+      },
+      "state": "unknown",
+      "request": {
+       "schema_version": "mantra.job-request/v1alpha1",
+       "job_id": "fit-20200101-000000-dead",
+       "created_at": "2026-12-16T02:08:45Z",
+       "argv": {
+        "withheld": "local_path"
+       },
+       "cwd": {
+        "withheld": "local_path"
+       },
+       "result": {
+        "kind": "run_record",
+        "project": "<project>/steps/fit-ok/source/../../..",
+        "run_id": "run-fit-20261216-020845-bbf0"
+       },
+       "submitted_by": {
+        "frontend": "mantra",
+        "pid": 45396,
+        "hostname": {
+         "withheld": "local_identity"
+        }
+       },
+       "project": {
+        "root": "<project>/steps/fit-ok/source/../../..",
+        "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e"
+       }
+      },
+      "supervisor": {
+       "schema_version": "mantra.job-supervisor/v1alpha1",
+       "supervisor_pid": 2147483646,
+       "child_pid": 2147483645,
+       "child_pgid": 2147483645,
+       "started_at": "2026-12-16T02:08:45Z",
+       "hostname": {
+        "withheld": "local_identity"
+       },
+       "mantra_version": "0.1.0"
+      },
+      "supervisor_alive": false,
+      "cancel_requested": false,
+      "result_present": true,
+      "progress": {
+       "command": "fit",
+       "phases_completed": 5,
+       "iterations_seen": 0,
+       "elapsed_ms": 183,
+       "last": {
+        "status": "completed",
+        "sequence": 12,
+        "event": "run_completed"
+       },
+       "warnings": 0,
+       "unparsed_lines": 0
+      }
+     },
+     "note": "This is an execution state. The scientific standing of the result is in mantra_run_result once the attempt is recorded."
+    }
+   }
+  },
+  {
+   "what": "a valid bundle",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_verify_bundle",
+     "arguments": {
+      "bundle_root": 0,
+      "path": "valid"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "bundle_root": 0,
+     "path": "valid",
+     "valid": true,
+     "report": {
+      "valid": true,
+      "bundle_id": "run-20261216020847-4b74",
+      "verified_files": 9,
+      "errors": []
+     }
+    }
+   }
+  },
+  {
+   "what": "an altered bundle",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_verify_bundle",
+     "arguments": {
+      "bundle_root": 0,
+      "path": "altered"
+     }
+    }
+   },
+   "result": {
+    "isError": false,
+    "structuredContent": {
+     "adapter": {
+      "name": "mantra-mcp",
+      "version": "0.1.0"
+     },
+     "mantra_version": "0.1.0",
+     "bundle_root": 0,
+     "path": "altered",
+     "valid": false,
+     "report": {
+      "valid": false,
+      "bundle_id": "run-20261216020847-4b74",
+      "verified_files": 9,
+      "errors": [
+       "file size mismatch for 'estimates.json': manifest declared 215137 bytes, got 215138 bytes",
+       "SHA-256 mismatch for 'estimates.json': manifest declared '71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da', got '95be9b85394a2f9fa034d82055a746e48a1cb191b5243224667072b9f0b736d0'"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "what": "a path outside the configured root (refused)",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_verify_bundle",
+     "arguments": {
+      "bundle_root": 0,
+      "path": "../outside"
+     }
+    }
+   },
+   "result": {
+    "isError": true,
+    "structuredContent": {
+     "error": {
+      "kind": "refused",
+      "message": "the bundle path may not contain '..'"
+     }
+    }
+   }
+  },
+  {
+   "what": "a project id this adapter was not given (refused)",
+   "request": {
+    "method": "tools/call",
+    "params": {
+     "name": "mantra_project_runs",
+     "arguments": {
+      "project_id": "proj-20200101-000000-0000"
+     }
+    }
+   },
+   "result": {
+    "isError": true,
+    "structuredContent": {
+     "error": {
+      "kind": "refused",
+      "message": "no project with id 'proj-20200101-000000-0000' under the configured project roots"
+     }
+    }
+   }
+  }
+ ]
+}

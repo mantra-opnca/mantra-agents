@@ -1,0 +1,617 @@
+{
+ "captured": {
+  "mantra": "mantra 0.1.0",
+  "mantra_revision": "20d2a97e",
+  "steps": [
+   "select 1",
+   "mark",
+   "select 2",
+   "mark",
+   "compare"
+  ],
+  "opened": [
+   "--project",
+   "<path>"
+  ]
+ },
+ "request": {
+  "schema_version": "mantra.ui-agent-request/v1alpha1",
+  "question": "which run is better?",
+  "rules": [
+   "Answer with one JSON object: {\"schema_version\": \"mantra.ui-agent-response/v1alpha1\", \"message\": TEXT, \"proposals\": [{\"command\": ID, \"argument\": TEXT, \"rationale\": TEXT}]}.",
+   "A proposal is one workspace command from `commands`, by its id, with its argument as it would be typed after the id in the palette.",
+   "Nothing runs until the user accepts a proposal; propose the smallest sequence that answers the question, in order.",
+   "A command marked unavailable says why; propose what makes it available first, or say so in the message.",
+   "MANTRA's objectives are named (LaplaceContinuous, ...); never call a fit NONMEM- or FOCEI-compatible, and never call an information matrix 'the FIM' without its definition.",
+   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them."
+  ],
+  "commands": [
+   {
+    "id": "open",
+    "argument": "PATH [EVENTS]",
+    "description": "open a bundle, a model and events pair, a fit output, a progress file or a jobs root",
+    "available": true
+   },
+   {
+    "id": "refresh",
+    "description": "re-read every opened path",
+    "available": true
+   },
+   {
+    "id": "bind",
+    "argument": "SOURCE.csv PROFILE [UNIT-DEFINITIONS], or: save EVENTS [REPORT]",
+    "description": "preview a CSV bound by its profile; nothing is written until `bind save EVENTS`: records by state, units, the source row of every record",
+    "available": true
+   },
+   {
+    "id": "select",
+    "argument": "NAME|NUMBER",
+    "description": "select an opened artifact by its name, a part of it, or its number in the run list; it only selects",
+    "available": true
+   },
+   {
+    "id": "runs",
+    "description": "focus the run list",
+    "available": true
+   },
+   {
+    "id": "events",
+    "description": "focus the event table",
+    "available": true
+   },
+   {
+    "id": "plot",
+    "argument": "observations|timeline|fit|simulation|residuals|shrinkage",
+    "description": "show a plot: observations, timeline, fit (the trace), simulation, residuals or shrinkage",
+    "available": true
+   },
+   {
+    "id": "plotset",
+    "argument": "NAME [render]",
+    "description": "show a project plotset's figures in turn (figure next/prev); `render` draws it first, recording the figures that changed",
+    "available": true
+   },
+   {
+    "id": "figure",
+    "argument": "ID|next|prev",
+    "description": "show a project figure by ref, id or the short id its footer prints; next/prev steps through an opened plotset",
+    "available": true
+   },
+   {
+    "id": "export",
+    "argument": "PATH",
+    "description": "write the shown project figure's export (.svg or .png), its bytes verified against the manifest",
+    "available": true
+   },
+   {
+    "id": "details",
+    "description": "focus the details pane",
+    "available": true
+   },
+   {
+    "id": "monitor",
+    "description": "show the live monitor of the selected progress stream or job",
+    "available": false,
+    "unavailable_because": "the selected artifact is not a progress stream or a job"
+   },
+   {
+    "id": "subject",
+    "argument": "ID|next|prev|all",
+    "description": "select a subject by id, or the next or previous one",
+    "available": true
+   },
+   {
+    "id": "replicate",
+    "argument": "N|next|prev|all",
+    "description": "select a simulation replicate by number, or the next or previous one",
+    "available": false,
+    "unavailable_because": "the selected artifact is not a simulation report"
+   },
+   {
+    "id": "residual",
+    "argument": "KIND [time|prediction]",
+    "description": "choose the residual drawn (cwres, npde, iwres, wres, res, ires, dev_res, geodesic) and its axis",
+    "available": true
+   },
+   {
+    "id": "curves",
+    "argument": "record|trace",
+    "description": "the observations view's prediction curves: the predictions at the records, or the run's output traces (individual and typical curves, each named by its context, split at every dose)",
+    "available": false,
+    "unavailable_because": "the selected run holds no output trace"
+   },
+   {
+    "id": "log",
+    "description": "toggle a log scale on the plot's y axis",
+    "available": true
+   },
+   {
+    "id": "labels",
+    "description": "toggle display labels: ids written as their symbols (omega_variance[ETA_CL] as ω²(CL)), on plots and parameter tables",
+    "available": true
+   },
+   {
+    "id": "window",
+    "argument": "FROM TO|all",
+    "description": "show only this time window on the plot, or the whole range",
+    "available": true
+   },
+   {
+    "id": "model",
+    "argument": "[listing|map|draft|LEAF ARGS...|undo|revert|save [PATH]|reload|check|status|review|new PATH|kinds|templates|explain TOPIC [KIND]|revise|commit [--note T] [--name N]]",
+    "description": "the selected model: its listing or map; or edit it as a draft with any `mantra model` leaf (set-parameter CL --value 5 sets CL's value, its initial estimate), then draft, undo (the last edit), revert, check, status (what the draft lacks), review (what it means), save [PATH], reload; new PATH, kinds, templates, explain TOPIC [KIND]",
+    "available": true
+   },
+   {
+    "id": "fit",
+    "argument": "[revision [REVISION VIEW]] [--FLAG VALUE...]",
+    "description": "prepare a fit of the selected model and events as a request: its preview (the CLI's dry run) shows every setting, default or set, and what would be refused; `submit` submits it",
+    "available": true
+   },
+   {
+    "id": "simulate",
+    "argument": "[--FLAG VALUE...]",
+    "description": "prepare a simulation of the selected model and events as a request (see `fit`)",
+    "available": true
+   },
+   {
+    "id": "diagnostics",
+    "argument": "[--FLAG VALUE...]",
+    "description": "prepare a diagnostics run of the selected model and events as a request (see `fit`)",
+    "available": true
+   },
+   {
+    "id": "evaluate-population",
+    "argument": "[--FLAG VALUE...]",
+    "description": "prepare a population evaluation of the selected model and events as a request (see `fit`)",
+    "available": true
+   },
+   {
+    "id": "request",
+    "description": "show the analysis request being prepared, as the CLI's dry run resolves it",
+    "available": false,
+    "unavailable_because": "no request: `fit` (or simulate, diagnostics, evaluate-population) on a model and its events first"
+   },
+   {
+    "id": "set",
+    "argument": "--FLAG [VALUE...]",
+    "description": "set an option of the request (set --max-iterations 50; set --bundle PATH for the result); the model and the data are not touched",
+    "available": false,
+    "unavailable_because": "no request: `fit` (or simulate, diagnostics, evaluate-population) on a model and its events first"
+   },
+   {
+    "id": "unset",
+    "argument": "--FLAG",
+    "description": "put an option of the request back to its default",
+    "available": false,
+    "unavailable_because": "no request: `fit` (or simulate, diagnostics, evaluate-population) on a model and its events first"
+   },
+   {
+    "id": "submit",
+    "argument": "[again] [--profile PATH]",
+    "description": "submit the request as a detached job and open its monitor; once only, `submit again` makes a new attempt; --profile PATH runs it at the site an execution profile describes",
+    "available": false,
+    "unavailable_because": "no request: `fit` (or simulate, diagnostics, evaluate-population) on a model and its events first"
+   },
+   {
+    "id": "result",
+    "description": "open the selected job's result (its bundle, output or project run) once it is written",
+    "available": true
+   },
+   {
+    "id": "sync",
+    "description": "bring the selected job at another site up to date: its records copied back, the site's manager asked (raw beside normalized)",
+    "available": false,
+    "unavailable_because": "the selected artifact is not a job at another site (`submit --profile PATH`)"
+   },
+   {
+    "id": "retrieve",
+    "description": "copy the ended remote job's result back, verified, and open it",
+    "available": false,
+    "unavailable_because": "the selected artifact is not a job at another site (`submit --profile PATH`)"
+   },
+   {
+    "id": "project",
+    "argument": "LEAF ARGS...",
+    "description": "run a `mantra project` leaf with the CLI's own arguments (init, add-model, add-data, add-view, ls, show, lineage, transform, ...); a submission is a request (`fit revision`)",
+    "available": true
+   },
+   {
+    "id": "agent",
+    "description": "show the agent's last answer and its proposals",
+    "available": false,
+    "unavailable_because": "the agent has not answered anything (`@TEXT` asks it)"
+   },
+   {
+    "id": "jobs",
+    "argument": "[ROOT]",
+    "description": "open the jobs root (the one given, the project's, or the user's)",
+    "available": true
+   },
+   {
+    "id": "cancel",
+    "description": "request the selected job's cancellation (its supervisor ends the command)",
+    "available": false,
+    "unavailable_because": "the selected artifact is not a job"
+   },
+   {
+    "id": "detach",
+    "description": "close the selected artifact here; a job keeps running",
+    "available": true
+   },
+   {
+    "id": "mark",
+    "argument": "[clear]",
+    "description": "mark the selected project run for a comparison (the first mark is the reference A); `clear` unmarks all",
+    "available": true
+   },
+   {
+    "id": "compare",
+    "argument": "[with|estimates|spectrum|subjects|next|prev|show LETTER|open LETTER|revise LETTER|save [NAME]|clear]",
+    "description": "compare the marked project runs (reference first), or return to the comparison; `with` compares the reference with the selected run; then estimates, spectrum or subjects, next/prev or show LETTER for the candidate, open LETTER for a run, save [NAME] records it",
+    "available": true
+   },
+   {
+    "id": "decide",
+    "argument": "A|B|ATTEMPT|indeterminate RATIONALE",
+    "description": "record a decision over the shown comparison: select A, B or an attempt id, or indeterminate, with the rationale",
+    "available": true
+   },
+   {
+    "id": "report",
+    "argument": "[--full] [PATH]",
+    "description": "show a diagnostic record of this screen (state, commands run, the latest refusal), or write it to PATH; --full adds paths, subject ids and a replay script",
+    "available": true
+   },
+   {
+    "id": "search",
+    "argument": "TEXT",
+    "description": "filter the run list by name or command",
+    "available": true
+   },
+   {
+    "id": "help",
+    "description": "list the keys and commands",
+    "available": true
+   }
+  ],
+  "screen": {
+   "actions": 19,
+   "artifacts": [
+    {
+     "attempt": "fit-20261216-020308-5160",
+     "identity": {
+      "bundle_id": "fit-20261216-020308-5160",
+      "command": "fit",
+      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
+      "verified": true
+     },
+     "index": 1,
+     "kind": "project run",
+     "name": "fit-20261216-020308-5160",
+     "selected": false,
+     "status": "completed"
+    },
+    {
+     "attempt": "fit-20261216-020309-3080",
+     "identity": {
+      "bundle_id": "fit-20261216-020309-3080",
+      "command": "fit",
+      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
+      "verified": true
+     },
+     "index": 2,
+     "kind": "project run",
+     "name": "fit-20261216-020309-3080",
+     "selected": true,
+     "status": "partial"
+    },
+    {
+     "attempt": "import-20261216-020310-4938",
+     "identity": {
+      "bundle_id": "run-20261216020310-9729",
+      "command": "fit-pipeline",
+      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
+      "verified": true
+     },
+     "index": 3,
+     "kind": "project run",
+     "name": "import-20261216-020310-4938",
+     "selected": false,
+     "status": "partial"
+    },
+    {
+     "index": 4,
+     "kind": "job",
+     "name": "fit-20200101-000000-dead",
+     "selected": false,
+     "status": "unknown"
+    },
+    {
+     "index": 5,
+     "kind": "job",
+     "name": "fit-20261216-020308-5160",
+     "selected": false,
+     "status": "completed"
+    },
+    {
+     "index": 6,
+     "kind": "job",
+     "name": "fit-20261216-020309-3080",
+     "selected": false,
+     "status": "completed"
+    },
+    {
+     "index": 7,
+     "kind": "job",
+     "name": "fit-20261216-020309-5910",
+     "selected": false,
+     "status": "failed"
+    }
+   ],
+   "commands": [
+    {
+     "argument": "1",
+     "command": "select",
+     "message": "selected 001 fit-20261216-020308-5160 (project run, completed); nothing was run",
+     "ok": true,
+     "source": "palette"
+    },
+    {
+     "argument": "",
+     "command": "mark",
+     "message": "marked fit-20261216-020308-5160 as A, the reference",
+     "ok": true,
+     "source": "palette"
+    },
+    {
+     "argument": "2",
+     "command": "select",
+     "message": "selected 002 fit-20261216-020309-3080 (project run, partial); nothing was run",
+     "ok": true,
+     "source": "palette"
+    },
+    {
+     "argument": "",
+     "command": "mark",
+     "message": "marked fit-20261216-020309-3080 as B, a candidate",
+     "ok": true,
+     "source": "palette"
+    },
+    {
+     "argument": "",
+     "command": "compare",
+     "message": "compared fit-20261216-020309-3080 with fit-20261216-020308-5160: ranking commensurate, uncertainty commensurate",
+     "ok": true,
+     "source": "palette"
+    }
+   ],
+   "comparison": {
+    "candidate": "fit-20261216-020309-3080",
+    "candidate_letter": "B",
+    "candidate_position": 1,
+    "candidates": [
+     {
+      "attempt": "fit-20261216-020308-5160",
+      "letter": "A",
+      "standing": "compared"
+     },
+     {
+      "attempt": "fit-20261216-020309-3080",
+      "letter": "B",
+      "standing": "compared"
+     }
+    ],
+    "compared_candidates": 1,
+    "comparison_id": "cmp:be6e896eaea38610f031983550a5cda54fa28e26433c1fa83129a83af50d140e",
+    "decided": null,
+    "pair": "A reference fit-20261216-020308-5160 vs B candidate fit-20261216-020309-3080 (1 of 1)",
+    "ranking": "commensurate",
+    "recorded": null,
+    "reference": "fit-20261216-020308-5160",
+    "shown": true,
+    "uncertainty": "commensurate"
+   },
+   "draft": null,
+   "focus": "palette",
+   "full": false,
+   "help_shown": false,
+   "latest_error": null,
+   "marks": [
+    "fit-20261216-020308-5160",
+    "fit-20261216-020309-3080"
+   ],
+   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
+   "schema_version": "mantra.ui-diagnostic/v1alpha1",
+   "script": null,
+   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script",
+   "selection": {
+    "artifact": "fit-20261216-020309-3080",
+    "labels": false,
+    "log_y": false,
+    "monitor_held_record": null,
+    "plot_cursor": 0,
+    "replicate": null,
+    "residual": "cwres",
+    "runs_filter": "",
+    "strip_row": 0,
+    "subject": null,
+    "time_window": null
+   },
+   "status": {
+    "kind": "ok",
+    "text": "compared fit-20261216-020309-3080 with fit-20261216-020308-5160: ranking commensurate, uncertainty commensurate"
+   },
+   "terminal": {
+    "color": "none",
+    "columns": 140,
+    "glyphs": true,
+    "rows": 45
+   },
+   "view": "compare: estimates",
+   "workspace_version": "0.1.0"
+  }
+ },
+ "context": {
+  "source": "mantra-cli",
+  "unavailable": [],
+  "runs": [
+   {
+    "attempt_id": "fit-20261216-020308-5160",
+    "analysis_id": "an:50cbbe6505fdc10aebb1452600629492e405506fe9958d311d5d085a68be0a0b",
+    "fingerprint": "afp1:9f327d11fda16f21efd56e1ededb2529181fcf88f89503a6d853bae2ff50eaa8",
+    "command": "fit",
+    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
+    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "execution_state": "completed",
+    "scientific_status": "success",
+    "run_id": "run-fit-20261216-020308-5160",
+    "result": {
+     "objective_name": "LaplaceContinuous",
+     "objective": -32.98432451841072,
+     "converged": true,
+     "stopped_at_noise_floor": false
+    },
+    "warnings_count": 0,
+    "failures_count": 0
+   },
+   {
+    "attempt_id": "fit-20261216-020309-3080",
+    "analysis_id": "an:fc09ebb7cd22891d7e90079c9c214341e9402f8f8ac5205d117ddfcb891a7bb6",
+    "fingerprint": "afp1:074d08c51b0ad10a6c5827360fc2c4beff4ca7d4c5cd8aa6628196bf1c706b41",
+    "command": "fit",
+    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
+    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "attempt_names": [
+     "selected"
+    ],
+    "execution_state": "completed",
+    "scientific_status": "partial",
+    "run_id": "run-fit-20261216-020309-3080",
+    "result": {
+     "objective_name": "LaplaceContinuous",
+     "objective": -28.93464088645177,
+     "converged": false,
+     "stopped_at_noise_floor": false
+    },
+    "warnings_count": 1,
+    "failures_count": 0
+   },
+   {
+    "attempt_id": "fit-20261216-020309-5910",
+    "analysis_id": "an:e5804c6012708e6ec88ab7d50be6bd4b912e4af593e40374b9e48ba31dd23a2f",
+    "fingerprint": "afp1:b2ebde39d40fa6ad932761ed16f92b178f306125f6c3c00463577d908cf20a30",
+    "command": "fit",
+    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
+    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "execution_state": "failed",
+    "result_note": "no result was recorded",
+    "warnings_count": 0,
+    "failures_count": 0
+   },
+   {
+    "attempt_id": "import-20261216-020310-4938",
+    "analysis_id": "an:b74336284c0e1836599447f3ff005cf96defc1b72f182ce2206d0713547d7cfe",
+    "fingerprint": "afp1:2a32f0e5d5380ad058ea5be21f2feb61a78ee6408fe4f4af93e68d4bab8911a6",
+    "command": "fit-pipeline",
+    "revision_id": "rev:c5e6bb177411919b088dd5d957813537e33637af65170036b1a4c15e26a61677",
+    "view_id": "view:3073846b408ccc7571104ddf9be49ff61482fafe3b17f8556a3d82c7c18d941f",
+    "execution_state": "partial",
+    "scientific_status": "partial",
+    "run_id": "run-run-20261216020310-9729",
+    "warnings_count": 1,
+    "failures_count": 1
+   }
+  ],
+  "results": {
+   "fit-20261216-020309-3080": {
+    "analysis_id": "an:fc09ebb7cd22891d7e90079c9c214341e9402f8f8ac5205d117ddfcb891a7bb6",
+    "attempt_id": "fit-20261216-020309-3080",
+    "environment": {
+     "arch": "aarch64",
+     "cli_args": {
+      "withheld": "local_path"
+     },
+     "os": "macos",
+     "rustc_version": "rustc 1.98.0"
+    },
+    "execution": {
+     "ended_at": "2026-12-16T02:03:09Z",
+     "exit": {
+      "code": 0,
+      "kind": "exited"
+     },
+     "started_at": "2026-12-16T02:03:09Z",
+     "state": "completed"
+    },
+    "failures_count": 0,
+    "fingerprint": "afp1:074d08c51b0ad10a6c5827360fc2c4beff4ca7d4c5cd8aa6628196bf1c706b41",
+    "job": {
+     "job_id": "fit-20261216-020309-3080",
+     "jobs_root": "project"
+    },
+    "run_id": "run-fit-20261216-020309-3080",
+    "runtime": {},
+    "schema_version": "mantra.attempt/v1alpha1",
+    "scientific_status": "partial",
+    "warnings_count": 1
+   },
+   "fit-20261216-020308-5160": {
+    "analysis_id": "an:50cbbe6505fdc10aebb1452600629492e405506fe9958d311d5d085a68be0a0b",
+    "attempt_id": "fit-20261216-020308-5160",
+    "environment": {
+     "arch": "aarch64",
+     "cli_args": {
+      "withheld": "local_path"
+     },
+     "os": "macos",
+     "rustc_version": "rustc 1.98.0"
+    },
+    "execution": {
+     "ended_at": "2026-12-16T02:03:08Z",
+     "exit": {
+      "code": 0,
+      "kind": "exited"
+     },
+     "started_at": "2026-12-16T02:03:08Z",
+     "state": "completed"
+    },
+    "failures_count": 0,
+    "fingerprint": "afp1:9f327d11fda16f21efd56e1ededb2529181fcf88f89503a6d853bae2ff50eaa8",
+    "job": {
+     "job_id": "fit-20261216-020308-5160",
+     "jobs_root": "project"
+    },
+    "run_id": "run-fit-20261216-020308-5160",
+    "runtime": {},
+    "schema_version": "mantra.attempt/v1alpha1",
+    "scientific_status": "success",
+    "warnings_count": 0
+   },
+   "import-20261216-020310-4938": {
+    "analysis_id": "an:b74336284c0e1836599447f3ff005cf96defc1b72f182ce2206d0713547d7cfe",
+    "attempt_id": "import-20261216-020310-4938",
+    "environment": {
+     "arch": "aarch64",
+     "cli_args": {
+      "withheld": "local_path"
+     },
+     "os": "macos",
+     "rustc_version": "rustc 1.98.0"
+    },
+    "execution": {
+     "ended_at": "2026-12-16T02:03:10Z",
+     "started_at": "2026-12-16T02:03:10Z",
+     "state": "partial"
+    },
+    "failures_count": 1,
+    "fingerprint": "afp1:2a32f0e5d5380ad058ea5be21f2feb61a78ee6408fe4f4af93e68d4bab8911a6",
+    "run_id": "run-run-20261216020310-9729",
+    "runtime": {},
+    "schema_version": "mantra.attempt/v1alpha1",
+    "scientific_status": "partial",
+    "warnings_count": 1
+   }
+  }
+ }
+}

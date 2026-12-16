@@ -1,0 +1,21 @@
+{
+  "name": "mantra-agents",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "mantra-agent-navigator": "./bin/mantra-agent-navigator.ts",
+    "mantra-agent-diagnostics": "./bin/mantra-agent-diagnostics.ts",
+    "mantra-agent-request": "./bin/mantra-agent-request.ts",
+    "mantra-agent-author": "./bin/mantra-agent-author.ts",
+    "mantra-agent-binding": "./bin/mantra-agent-binding.ts",
+    "mantra-agent-comparison": "./bin/mantra-agent-comparison.ts"
+  },
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.21.0",
+    "@mantra/contract": "workspace:*",
+    "@modelcontextprotocol/client": "2.5.0",
+    "mantra-mcp": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

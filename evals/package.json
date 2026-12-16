@@ -1,0 +1,11 @@
+{
+  "name": "mantra-agents-evals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mantra/contract": "workspace:*",
+    "mantra-agents": "workspace:*",
+    "mantra-agent-orchestrator": "workspace:*"
+  }
+}

@@ -72,7 +72,7 @@
         "ranking": { "type": "string" },
         "uncertainty": { "type": "string" },
         "comparison_id": {},
-        "recorded": { "type": "boolean" },
+        "recorded": {},
         "decided": {}
       }
     },

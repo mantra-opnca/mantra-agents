@@ -1,0 +1,261 @@
+{
+ "mantra_revision": "20d2a97e",
+ "tools": [
+  {
+   "name": "mantra_capabilities",
+   "title": "MANTRA adapter capabilities",
+   "description": "Adapter and MANTRA versions, the configured project and bundle roots (by index and name, not path), the enabled tool groups and the native schema versions this adapter reads.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_project_list",
+   "title": "List MANTRA projects or one project's manifests",
+   "description": "Without project_id: the projects under the configured roots. With project_id: that project's identity, refs and the count of manifests of each kind. With kind as well: a page of that kind's manifests by identity (ids only; read one with mantra_project_show).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "kind": {
+      "description": "A manifest kind as mantra project ls names it: revisions, data, views, analyses, attempts, runs, comparisons, decisions, ...",
+      "type": "string",
+      "pattern": "^[a-z_]+$"
+     },
+     "cursor": {
+      "description": "The next_cursor of an earlier page.",
+      "type": "string"
+     },
+     "limit": {
+      "description": "Rows per page; the adapter's page limit caps it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_project_runs",
+   "title": "A project's run table",
+   "description": "The native run table (mantra.run-table/v1alpha1), paged in its own order: one row per attempt with its analysis, revision and view ids, execution state, scientific status, run id and, for a fit, the objective by name and whether it converged. Failed, cancelled and partial attempts are rows like any other.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "cursor": {
+      "description": "The next_cursor of an earlier page.",
+      "type": "string"
+     },
+     "limit": {
+      "description": "Rows per page; the adapter's page limit caps it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_project_show",
+   "title": "One manifest of a project",
+   "description": "One manifest by id or ref name, with the state of every payload it names (present, missing, altered, inaccessible, withheld, external, derivable, collected). A ref name is resolved and the pinned id it gave is returned beside it: the pinned id is the identity, the ref is not.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A manifest id (rev:..., data:..., view:..., an:..., an attempt or run id) or a ref name."
+     }
+    },
+    "required": [
+     "project_id",
+     "id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_inspect_model",
+   "title": "Inspect a model revision",
+   "description": "Runs mantra inspect-model on the model package of one revision, read from the project's store by its recorded digest and held to that digest first. Returns MANTRA's typed report.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "revision_id": {
+      "type": "string",
+      "pattern": "^rev:[0-9a-f]{64}$",
+      "description": "A pinned revision id. A ref name is not accepted here."
+     }
+    },
+    "required": [
+     "project_id",
+     "revision_id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_verify_bundle",
+   "title": "Verify a standalone run bundle",
+   "description": "Runs mantra verify-bundle on a bundle directory under a configured bundle root and returns its report. An invalid or incomplete bundle is reported as invalid, with MANTRA's errors; that is a result, not a tool failure.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "bundle_root": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Index of a configured bundle root (see mantra_capabilities)."
+     },
+     "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "The bundle directory, relative to that root. No '..', no absolute path."
+     }
+    },
+    "required": [
+     "bundle_root",
+     "path"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_job_status",
+   "title": "Status of a project job",
+   "description": "The native job status report (mantra.job-status/v1alpha1) of one job of a project: its state (submitted, running, cancelling, completed, partial, failed, cancelled, unknown), its records and the feed's last event. Reading changes nothing. 'completed' is how the process ended, not whether a fit converged; 'unknown' stays unknown until MANTRA reconciles it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "job_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A job id; an attempt has the same id as the job that ran it."
+     }
+    },
+    "required": [
+     "project_id",
+     "job_id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "mantra_run_result",
+   "title": "The result of one attempt",
+   "description": "A bounded summary of one attempt's result, selected from MANTRA's own documents: execution_state, artifact_state and scientific_status as three separate fields; for a fit, the objective under MANTRA's name, convergence, terminal reason, failed-subject counts, boundary and conditional-Hessian diagnostics, uncertainty qualification; for a pipeline, every stage's standing and authoritative_stage only where MANTRA set it. Subject-level rows are withheld; each artifact has a resource handle to its exact bytes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "project_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$",
+      "description": "A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path."
+     },
+     "attempt_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*-\\d{8}-\\d{6}-[0-9a-f]{4}$"
+     },
+     "run_id": {
+      "type": "string",
+      "pattern": "^run-[a-z0-9-]+$"
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}
