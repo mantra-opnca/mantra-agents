@@ -85,6 +85,9 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
 
 ## Not done
 
-- Tools declare no `outputSchema`.
+- Only the four state-bearing tools (`mantra_project_runs`, `mantra_verify_bundle`, `mantra_job_status`,
+  `mantra_run_result`) declare an `outputSchema`; the native blocks inside them are open objects whose
+  contracts are MANTRA's own schemas.
+- No fixture holds a pipeline stage whose outcome is `failed`.
 - No tool returns a run artifact's rows; `mantra_run_result` is a summary selected from native fields.
 - HTTP transport, authentication and multi-user use are out of scope: this is a local stdio server.

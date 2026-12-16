@@ -77,9 +77,9 @@
      "native_schema": "mantra.project/v1alpha1",
      "projects": [
       {
-       "project_id": "proj-20261216-020845-1c90",
+       "project_id": "proj-20261216-030816-5080",
        "name": "study",
-       "created_at": "2026-12-16T02:08:45Z",
+       "created_at": "2026-12-16T03:08:16Z",
        "root_index": 0
       }
      ],
@@ -95,7 +95,7 @@
     "params": {
      "name": "mantra_project_runs",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90"
+      "project_id": "proj-20261216-030816-5080"
      }
     }
    },
@@ -108,18 +108,18 @@
      },
      "mantra_version": "0.1.0",
      "native_schema": "mantra.run-table/v1alpha1",
-     "project_id": "proj-20261216-020845-1c90",
+     "project_id": "proj-20261216-030816-5080",
      "rows": [
       {
-       "attempt_id": "fit-20261216-020845-bbf0",
-       "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e",
-       "fingerprint": "afp1:d043024233bf747913f2044cf801fc44981892b0c4e46c6cc0370cc31944c150",
+       "attempt_id": "fit-20261216-030817-6ce8",
+       "analysis_id": "an:f26ef2d0ed4fb31cd641f108160e06ba44979a4aa41aa0800fead6fda2260536",
+       "fingerprint": "afp1:149d0bd87a4b833a2f9a19a89964511b2363c7d16857bcc4b070a2a6cdc7c81b",
        "command": "fit",
-       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+       "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
        "execution_state": "completed",
        "scientific_status": "success",
-       "run_id": "run-fit-20261216-020845-bbf0",
+       "run_id": "run-fit-20261216-030817-6ce8",
        "result": {
         "objective_name": "LaplaceContinuous",
         "objective": -32.98432451841072,
@@ -130,18 +130,18 @@
        "failures_count": 0
       },
       {
-       "attempt_id": "fit-20261216-020846-a8d8",
-       "analysis_id": "an:954c2d7ed5a697382d02a2eebc784964e985ffe9ed0086c1333d5390cde7e357",
-       "fingerprint": "afp1:f29319d1a9d553779118f489fbbedaff640e9e2759c84febe5bac1b333494d91",
+       "attempt_id": "fit-20261216-030817-d3c8",
+       "analysis_id": "an:3400cf09c22d88463c12dee22220dfe2d8aa1f5a4b7927bd496e8fc0c558b4ba",
+       "fingerprint": "afp1:729afccb6cb2f115bffce0dedb3992f0625909437ee68d33d391b5ebb4984c92",
        "command": "fit",
-       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+       "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
        "attempt_names": [
         "selected"
        ],
        "execution_state": "completed",
        "scientific_status": "partial",
-       "run_id": "run-fit-20261216-020846-a8d8",
+       "run_id": "run-fit-20261216-030817-d3c8",
        "result": {
         "objective_name": "LaplaceContinuous",
         "objective": -28.93464088645177,
@@ -152,27 +152,27 @@
        "failures_count": 0
       },
       {
-       "attempt_id": "fit-20261216-020846-e970",
-       "analysis_id": "an:2e046a334f42bb0ae113fe6bd6747293a75af0c816f07fdbffef09e89532c93f",
-       "fingerprint": "afp1:ba0bf1720ed3a91e112e15f5637afece22c920533a928fc1feb42b5d50841627",
+       "attempt_id": "fit-20261216-030818-2418",
+       "analysis_id": "an:bf4b6407f1216238dab89f522d5fbcc01fae0b212a669c80e832c04f11c2a88c",
+       "fingerprint": "afp1:a9b14e81443864160952d9fe2c9cd7a39cce1c945e505ed994839b50966e8a32",
        "command": "fit",
-       "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-       "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
+       "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+       "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
        "execution_state": "failed",
        "result_note": "no result was recorded",
        "warnings_count": 0,
        "failures_count": 0
       },
       {
-       "attempt_id": "import-20261216-020847-12d0",
-       "analysis_id": "an:214097747ae093b55f7a617e9850ea2575b5d4dbb671c2d3bce6b758add78181",
-       "fingerprint": "afp1:8b185d1ed3aa37d373e1b878adf5baea1f80445a165ce7ae0181c08f46a128b7",
+       "attempt_id": "import-20261216-030818-8098",
+       "analysis_id": "an:a2d5117edadef87d4f5a22295fbb3f3b520a7cdce18af7463f5ad8c44f54e144",
+       "fingerprint": "afp1:84ed2542f639ecbc9645e51544ac8d9ec8ec21fde5d78abaf2b225f475d1dbd8",
        "command": "fit-pipeline",
-       "revision_id": "rev:df7422cc9369cf6f91ebdbacc51b3719767ef83cbb2877e653b556d201fc27ff",
-       "view_id": "view:ced9295988c816e3c61eb12d0db48027ee1d79231b99912e71b2a6ad449b3df4",
+       "revision_id": "rev:ca92d4281fb10476bbf1c1c673067da339b6302eddc35951744562a7cb2e7b52",
+       "view_id": "view:ac5a263334e568bf825d950f8f748c94d0f725dbeea1bb6ac8de8c6cae307d00",
        "execution_state": "partial",
        "scientific_status": "partial",
-       "run_id": "run-run-20261216020847-d4bf",
+       "run_id": "run-run-20261216030818-084f",
        "warnings_count": 1,
        "failures_count": 1
       }
@@ -189,8 +189,8 @@
     "params": {
      "name": "mantra_run_result",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020845-bbf0"
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030817-6ce8"
      }
     }
    },
@@ -208,20 +208,20 @@
       "mantra.run-record/v1alpha1"
      ],
      "identity": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020845-bbf0",
-      "run_id": "run-fit-20261216-020845-bbf0",
-      "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e",
-      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
-      "fingerprint": "afp1:d043024233bf747913f2044cf801fc44981892b0c4e46c6cc0370cc31944c150",
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030817-6ce8",
+      "run_id": "run-fit-20261216-030817-6ce8",
+      "analysis_id": "an:f26ef2d0ed4fb31cd641f108160e06ba44979a4aa41aa0800fead6fda2260536",
+      "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+      "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
+      "fingerprint": "afp1:149d0bd87a4b833a2f9a19a89964511b2363c7d16857bcc4b070a2a6cdc7c81b",
       "command": "fit"
      },
      "execution_state": "completed",
      "execution": {
       "state": "completed",
-      "started_at": "2026-12-16T02:08:45Z",
-      "ended_at": "2026-12-16T02:08:45Z",
+      "started_at": "2026-12-16T03:08:17Z",
+      "ended_at": "2026-12-16T03:08:17Z",
       "exit": {
        "code": 0,
        "kind": "exited"
@@ -239,10 +239,10 @@
       "stopped_at_noise_floor": false
      },
      "run_record": {
-      "run_id": "run-fit-20261216-020845-bbf0",
-      "bundle_id": "fit-20261216-020845-bbf0",
+      "run_id": "run-fit-20261216-030817-6ce8",
+      "bundle_id": "fit-20261216-030817-6ce8",
       "command": "fit",
-      "created_at": "2026-12-16T02:08:45Z",
+      "created_at": "2026-12-16T03:08:17Z",
       "engine_version": "0.1.0",
       "status": "success",
       "warnings_count": 0,
@@ -257,7 +257,7 @@
         "sha256": "71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da",
         "size_bytes": 215137,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/71ed8e2dbda9f123e1b6a3a21e0c8f60677bb0a9991f0f7859de6e601f2e58da"
        },
        {
         "kind": "fit_configuration",
@@ -265,7 +265,7 @@
         "sha256": "f5eff1f0d56802b66a02071bc7a76c4c0bab8a0f53cd0010876902b14fc479d9",
         "size_bytes": 215,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/f5eff1f0d56802b66a02071bc7a76c4c0bab8a0f53cd0010876902b14fc479d9"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/f5eff1f0d56802b66a02071bc7a76c4c0bab8a0f53cd0010876902b14fc479d9"
        },
        {
         "kind": "population_evaluation",
@@ -273,7 +273,7 @@
         "sha256": "09285a88223b1792103f284219e249fce944f7334fe2db7debce4122f73db34b",
         "size_bytes": 35032,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/09285a88223b1792103f284219e249fce944f7334fe2db7debce4122f73db34b"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/09285a88223b1792103f284219e249fce944f7334fe2db7debce4122f73db34b"
        },
        {
         "kind": "population_diagnostics",
@@ -281,7 +281,7 @@
         "sha256": "ed84b8ed532cad53f8f3be859b3a8d44eb203c29501217e048122cdb43b8e581",
         "size_bytes": 48324,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ed84b8ed532cad53f8f3be859b3a8d44eb203c29501217e048122cdb43b8e581"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/ed84b8ed532cad53f8f3be859b3a8d44eb203c29501217e048122cdb43b8e581"
        },
        {
         "kind": "parameter_uncertainty_request",
@@ -289,7 +289,7 @@
         "sha256": "ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa",
         "size_bytes": 372,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
        },
        {
         "kind": "parameter_uncertainty_report",
@@ -297,7 +297,7 @@
         "sha256": "0d0fa2cb853c0c0014ba0d54d58699c7f76d4e821b8682da7be28d197a464232",
         "size_bytes": 58053,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/0d0fa2cb853c0c0014ba0d54d58699c7f76d4e821b8682da7be28d197a464232"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/0d0fa2cb853c0c0014ba0d54d58699c7f76d4e821b8682da7be28d197a464232"
        }
       ],
       "result_artifact": {
@@ -395,8 +395,8 @@
     "params": {
      "name": "mantra_run_result",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020846-a8d8"
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030817-d3c8"
      }
     }
    },
@@ -414,20 +414,20 @@
       "mantra.run-record/v1alpha1"
      ],
      "identity": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020846-a8d8",
-      "run_id": "run-fit-20261216-020846-a8d8",
-      "analysis_id": "an:954c2d7ed5a697382d02a2eebc784964e985ffe9ed0086c1333d5390cde7e357",
-      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
-      "fingerprint": "afp1:f29319d1a9d553779118f489fbbedaff640e9e2759c84febe5bac1b333494d91",
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030817-d3c8",
+      "run_id": "run-fit-20261216-030817-d3c8",
+      "analysis_id": "an:3400cf09c22d88463c12dee22220dfe2d8aa1f5a4b7927bd496e8fc0c558b4ba",
+      "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+      "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
+      "fingerprint": "afp1:729afccb6cb2f115bffce0dedb3992f0625909437ee68d33d391b5ebb4984c92",
       "command": "fit"
      },
      "execution_state": "completed",
      "execution": {
       "state": "completed",
-      "started_at": "2026-12-16T02:08:46Z",
-      "ended_at": "2026-12-16T02:08:46Z",
+      "started_at": "2026-12-16T03:08:17Z",
+      "ended_at": "2026-12-16T03:08:17Z",
       "exit": {
        "code": 0,
        "kind": "exited"
@@ -445,10 +445,10 @@
       "stopped_at_noise_floor": false
      },
      "run_record": {
-      "run_id": "run-fit-20261216-020846-a8d8",
-      "bundle_id": "fit-20261216-020846-a8d8",
+      "run_id": "run-fit-20261216-030817-d3c8",
+      "bundle_id": "fit-20261216-030817-d3c8",
       "command": "fit",
-      "created_at": "2026-12-16T02:08:46Z",
+      "created_at": "2026-12-16T03:08:17Z",
       "engine_version": "0.1.0",
       "status": "partial",
       "warnings_count": 1,
@@ -463,7 +463,7 @@
         "sha256": "c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa",
         "size_bytes": 192519,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/c37f8431feb3f1dbe6c0d48438fda1a3f88ac269605aae9d3f86eb3ed774f4aa"
        },
        {
         "kind": "fit_configuration",
@@ -471,7 +471,7 @@
         "sha256": "0c3b49dd8415b4fa024d2dc8b8ca37b8744426e2182a6e52da1f16bf43fc2f6b",
         "size_bytes": 214,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/0c3b49dd8415b4fa024d2dc8b8ca37b8744426e2182a6e52da1f16bf43fc2f6b"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/0c3b49dd8415b4fa024d2dc8b8ca37b8744426e2182a6e52da1f16bf43fc2f6b"
        },
        {
         "kind": "population_evaluation",
@@ -479,7 +479,7 @@
         "sha256": "dae71158f14ef1c8182d60101ae0282676510971f021b4c954a28c8b34cebc55",
         "size_bytes": 35009,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/dae71158f14ef1c8182d60101ae0282676510971f021b4c954a28c8b34cebc55"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/dae71158f14ef1c8182d60101ae0282676510971f021b4c954a28c8b34cebc55"
        },
        {
         "kind": "population_diagnostics",
@@ -487,7 +487,7 @@
         "sha256": "e8ec29393b1a21605a7b46e2dd3942ba942bbc4c9c60aa68d11a52446cf8fa2d",
         "size_bytes": 48322,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/e8ec29393b1a21605a7b46e2dd3942ba942bbc4c9c60aa68d11a52446cf8fa2d"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/e8ec29393b1a21605a7b46e2dd3942ba942bbc4c9c60aa68d11a52446cf8fa2d"
        },
        {
         "kind": "parameter_uncertainty_request",
@@ -495,7 +495,7 @@
         "sha256": "ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa",
         "size_bytes": 372,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/ec741ebf9e2e926f859f36c1a67c58995fdaf7f92a2feb484bac5b4ff39efbfa"
        },
        {
         "kind": "parameter_uncertainty_report",
@@ -503,7 +503,7 @@
         "sha256": "542ca2d8762f846b07875a89931e88c9cf28fc48cf9284b3e80a3ca9348608bf",
         "size_bytes": 57951,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/542ca2d8762f846b07875a89931e88c9cf28fc48cf9284b3e80a3ca9348608bf"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/542ca2d8762f846b07875a89931e88c9cf28fc48cf9284b3e80a3ca9348608bf"
        }
       ],
       "result_artifact": {
@@ -608,8 +608,8 @@
     "params": {
      "name": "mantra_run_result",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020846-e970"
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030818-2418"
      }
     }
    },
@@ -626,19 +626,19 @@
       "mantra.attempt/v1alpha1"
      ],
      "identity": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "fit-20261216-020846-e970",
-      "analysis_id": "an:2e046a334f42bb0ae113fe6bd6747293a75af0c816f07fdbffef09e89532c93f",
-      "revision_id": "rev:90b34707fc37749bc677c8079d8adea51d83d44edacd5ce7d953b78531791506",
-      "view_id": "view:f493240e6c47121e82feaeeeeeedc42b25b565691cfa3d32ca51e6fcf5d51efc",
-      "fingerprint": "afp1:ba0bf1720ed3a91e112e15f5637afece22c920533a928fc1feb42b5d50841627",
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "fit-20261216-030818-2418",
+      "analysis_id": "an:bf4b6407f1216238dab89f522d5fbcc01fae0b212a669c80e832c04f11c2a88c",
+      "revision_id": "rev:0775f775d1b4ada2e220029a3aea9cabd38dfed84cc17fc97f3c9fa0867c6992",
+      "view_id": "view:ba4a8451c9c93a49d67df23bfa39c9d2b11e06442058ce5600d6360eb8b6f36b",
+      "fingerprint": "afp1:a9b14e81443864160952d9fe2c9cd7a39cce1c945e505ed994839b50966e8a32",
       "command": "fit"
      },
      "execution_state": "failed",
      "execution": {
       "state": "failed",
-      "started_at": "2026-12-16T02:08:46Z",
-      "ended_at": "2026-12-16T02:08:46Z",
+      "started_at": "2026-12-16T03:08:18Z",
+      "ended_at": "2026-12-16T03:08:18Z",
       "exit": {
        "code": 1,
        "kind": "exited"
@@ -666,8 +666,8 @@
     "params": {
      "name": "mantra_run_result",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "import-20261216-020847-12d0"
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "import-20261216-030818-8098"
      }
     }
    },
@@ -685,20 +685,20 @@
       "mantra.run-record/v1alpha1"
      ],
      "identity": {
-      "project_id": "proj-20261216-020845-1c90",
-      "attempt_id": "import-20261216-020847-12d0",
-      "run_id": "run-run-20261216020847-d4bf",
-      "analysis_id": "an:214097747ae093b55f7a617e9850ea2575b5d4dbb671c2d3bce6b758add78181",
-      "revision_id": "rev:df7422cc9369cf6f91ebdbacc51b3719767ef83cbb2877e653b556d201fc27ff",
-      "view_id": "view:ced9295988c816e3c61eb12d0db48027ee1d79231b99912e71b2a6ad449b3df4",
-      "fingerprint": "afp1:8b185d1ed3aa37d373e1b878adf5baea1f80445a165ce7ae0181c08f46a128b7",
+      "project_id": "proj-20261216-030816-5080",
+      "attempt_id": "import-20261216-030818-8098",
+      "run_id": "run-run-20261216030818-084f",
+      "analysis_id": "an:a2d5117edadef87d4f5a22295fbb3f3b520a7cdce18af7463f5ad8c44f54e144",
+      "revision_id": "rev:ca92d4281fb10476bbf1c1c673067da339b6302eddc35951744562a7cb2e7b52",
+      "view_id": "view:ac5a263334e568bf825d950f8f748c94d0f725dbeea1bb6ac8de8c6cae307d00",
+      "fingerprint": "afp1:84ed2542f639ecbc9645e51544ac8d9ec8ec21fde5d78abaf2b225f475d1dbd8",
       "command": "fit-pipeline"
      },
      "execution_state": "partial",
      "execution": {
       "state": "partial",
-      "started_at": "2026-12-16T02:08:47Z",
-      "ended_at": "2026-12-16T02:08:47Z"
+      "started_at": "2026-12-16T03:08:18Z",
+      "ended_at": "2026-12-16T03:08:18Z"
      },
      "scientific_status": "partial",
      "warnings_count": 1,
@@ -707,10 +707,10 @@
      "runtime": {},
      "run_table_result": null,
      "run_record": {
-      "run_id": "run-run-20261216020847-d4bf",
-      "bundle_id": "run-20261216020847-d4bf",
+      "run_id": "run-run-20261216030818-084f",
+      "bundle_id": "run-20261216030818-084f",
       "command": "fit-pipeline",
-      "created_at": "2026-12-16T02:08:47Z",
+      "created_at": "2026-12-16T03:08:18Z",
       "engine_version": "0.1.0",
       "status": "partial",
       "warnings_count": 1,
@@ -725,28 +725,28 @@
         "sha256": "c98c33f54b12388a80cf9ae2056f06a40f3588a060f90a610041b14562e37521",
         "size_bytes": 239,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c98c33f54b12388a80cf9ae2056f06a40f3588a060f90a610041b14562e37521"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/c98c33f54b12388a80cf9ae2056f06a40f3588a060f90a610041b14562e37521"
        },
        {
         "kind": "fit_pipeline_result",
         "path": "pipeline-result.json",
-        "sha256": "baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c",
-        "size_bytes": 186766,
+        "sha256": "1c55682644f3d7f060a6e6440c2457a0f9de43062b6c8b876af85dd30198bf8c",
+        "size_bytes": 186768,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/1c55682644f3d7f060a6e6440c2457a0f9de43062b6c8b876af85dd30198bf8c"
        },
        {
         "kind": "fit_stage_result",
         "path": "stage-short.json",
-        "sha256": "c31b0b29f6b952ed284573437acd739820b254761e565927e86d2b17b41c9f3f",
-        "size_bytes": 151070,
+        "sha256": "2c33e870a20ac0a23e49429e13cea864234277e5efde1d7795265cc39764d75a",
+        "size_bytes": 151072,
         "state": "present",
-        "resource": "mantra://project/proj-20261216-020845-1c90/object/sha256/c31b0b29f6b952ed284573437acd739820b254761e565927e86d2b17b41c9f3f"
+        "resource": "mantra://project/proj-20261216-030816-5080/object/sha256/2c33e870a20ac0a23e49429e13cea864234277e5efde1d7795265cc39764d75a"
        }
       ],
       "result_artifact": {
        "kind": "fit_pipeline_result",
-       "sha256": "baf106f73c9896b0472eaf8720282f97b60302fb667ffe93c169c173836e484c",
+       "sha256": "1c55682644f3d7f060a6e6440c2457a0f9de43062b6c8b876af85dd30198bf8c",
        "read": "verified"
       }
      },
@@ -793,7 +793,7 @@
     "params": {
      "name": "mantra_job_status",
      "arguments": {
-      "project_id": "proj-20261216-020845-1c90",
+      "project_id": "proj-20261216-030816-5080",
       "job_id": "fit-20200101-000000-dead"
      }
     }
@@ -807,7 +807,7 @@
      },
      "mantra_version": "0.1.0",
      "native_schema": "mantra.job-status/v1alpha1",
-     "project_id": "proj-20261216-020845-1c90",
+     "project_id": "proj-20261216-030816-5080",
      "job_id": "fit-20200101-000000-dead",
      "execution_state": "unknown",
      "unreadable": null,
@@ -820,7 +820,7 @@
       "request": {
        "schema_version": "mantra.job-request/v1alpha1",
        "job_id": "fit-20200101-000000-dead",
-       "created_at": "2026-12-16T02:08:45Z",
+       "created_at": "2026-12-16T03:08:17Z",
        "argv": {
         "withheld": "local_path"
        },
@@ -830,18 +830,18 @@
        "result": {
         "kind": "run_record",
         "project": "<project>/steps/fit-ok/source/../../..",
-        "run_id": "run-fit-20261216-020845-bbf0"
+        "run_id": "run-fit-20261216-030817-6ce8"
        },
        "submitted_by": {
         "frontend": "mantra",
-        "pid": 45396,
+        "pid": 75226,
         "hostname": {
          "withheld": "local_identity"
         }
        },
        "project": {
         "root": "<project>/steps/fit-ok/source/../../..",
-        "analysis_id": "an:649a6364a75678bcbee765a33d742c6fa2d813cf013c9a087552ffb16963ca1e"
+        "analysis_id": "an:f26ef2d0ed4fb31cd641f108160e06ba44979a4aa41aa0800fead6fda2260536"
        }
       },
       "supervisor": {
@@ -849,7 +849,7 @@
        "supervisor_pid": 2147483646,
        "child_pid": 2147483645,
        "child_pgid": 2147483645,
-       "started_at": "2026-12-16T02:08:45Z",
+       "started_at": "2026-12-16T03:08:17Z",
        "hostname": {
         "withheld": "local_identity"
        },
@@ -862,7 +862,7 @@
        "command": "fit",
        "phases_completed": 5,
        "iterations_seen": 0,
-       "elapsed_ms": 183,
+       "elapsed_ms": 109,
        "last": {
         "status": "completed",
         "sequence": 12,
@@ -901,7 +901,7 @@
      "valid": true,
      "report": {
       "valid": true,
-      "bundle_id": "run-20261216020847-4b74",
+      "bundle_id": "run-20261216030819-1e98",
       "verified_files": 9,
       "errors": []
      }
@@ -933,7 +933,7 @@
      "valid": false,
      "report": {
       "valid": false,
-      "bundle_id": "run-20261216020847-4b74",
+      "bundle_id": "run-20261216030819-1e98",
       "verified_files": 9,
       "errors": [
        "file size mismatch for 'estimates.json': manifest declared 215137 bytes, got 215138 bytes",

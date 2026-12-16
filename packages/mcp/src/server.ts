@@ -51,6 +51,29 @@ export async function guarded(run: () => Promise<ToolResult>): Promise<ToolResul
   }
 }
 
+// What a client may rely on in a result, declared so a host can check it. Native blocks stay open
+// objects: their contracts are MANTRA's schemas, named in `native_schema(s)`.
+const envelope = { adapter: z.looseObject({ name: z.string(), version: z.string() }), mantra_version: z.string() };
+const EXECUTION_STATE = z.enum(["submitted", "running", "cancelling", "completed", "partial", "failed", "cancelled", "unknown"]);
+const SCIENTIFIC_STATUS = z.enum(["success", "partial", "failed"]);
+export const OUTPUT = {
+  runs: z.looseObject({ ...envelope, native_schema: z.string(), project_id: z.string(), rows: z.array(z.looseObject({})), total: z.number().int(), next_cursor: z.string().nullable() }),
+  verify: z.looseObject({ ...envelope, bundle_root: z.number().int(), path: z.string(), valid: z.boolean(), report: z.looseObject({}) }),
+  job: z.looseObject({ ...envelope, native_schema: z.string(), project_id: z.string(), job_id: z.string(), execution_state: EXECUTION_STATE }),
+  result: z.looseObject({
+    ...envelope,
+    native_schemas: z.array(z.string()),
+    identity: z.looseObject({}),
+    // Three standings, never derived from one another. A failed attempt has no scientific status.
+    execution_state: EXECUTION_STATE,
+    artifact_state: z.looseObject({}),
+    scientific_status: SCIENTIFIC_STATUS.nullable(),
+    warnings_count: z.number().int(),
+    failures_count: z.number().int(),
+    result: z.looseObject({}).nullable(),
+  }),
+};
+
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
 
 const projectId = z.string().regex(OCCURRENCE_ID).describe("A project id (proj-YYYYMMDD-HHMMSS-xxxx) from mantra_project_list. Never a path.");
@@ -201,6 +224,7 @@ export function buildServer(context: ServerContext): McpServer {
       description:
         "The native run table (mantra.run-table/v1alpha1), paged in its own order: one row per attempt with its analysis, revision and view ids, execution state, scientific status, run id and, for a fit, the objective by name and whether it converged. Failed, cancelled and partial attempts are rows like any other.",
       inputSchema: z.strictObject({ project_id: projectId, cursor, limit }),
+      outputSchema: OUTPUT.runs,
       annotations: READ_ONLY,
     },
     (input) =>
@@ -299,6 +323,7 @@ export function buildServer(context: ServerContext): McpServer {
         bundle_root: z.number().int().min(0).describe("Index of a configured bundle root (see mantra_capabilities)."),
         path: z.string().min(1).max(1024).describe("The bundle directory, relative to that root. No '..', no absolute path."),
       }),
+      outputSchema: OUTPUT.verify,
       annotations: READ_ONLY,
     },
     (input) =>
@@ -325,6 +350,7 @@ export function buildServer(context: ServerContext): McpServer {
         project_id: projectId,
         job_id: z.string().regex(OCCURRENCE_ID).describe("A job id; an attempt has the same id as the job that ran it."),
       }),
+      outputSchema: OUTPUT.job,
       annotations: READ_ONLY,
     },
     (input) =>
@@ -358,6 +384,7 @@ export function buildServer(context: ServerContext): McpServer {
         attempt_id: z.string().regex(OCCURRENCE_ID).optional(),
         run_id: z.string().regex(/^run-[a-z0-9-]+$/).optional(),
       }),
+      outputSchema: OUTPUT.result,
       annotations: READ_ONLY,
     },
     (input) =>

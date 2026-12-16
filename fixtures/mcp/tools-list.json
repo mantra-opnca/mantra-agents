@@ -85,6 +85,66 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false
    },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "adapter": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "version"
+      ],
+      "additionalProperties": {}
+     },
+     "mantra_version": {
+      "type": "string"
+     },
+     "native_schema": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "rows": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {},
+       "additionalProperties": {}
+      }
+     },
+     "total": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "next_cursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "adapter",
+     "mantra_version",
+     "native_schema",
+     "project_id",
+     "rows",
+     "total",
+     "next_cursor"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": {}
+   },
    "annotations": {
     "readOnlyHint": true,
     "destructiveHint": false,
@@ -184,6 +244,56 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false
    },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "adapter": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "version"
+      ],
+      "additionalProperties": {}
+     },
+     "mantra_version": {
+      "type": "string"
+     },
+     "bundle_root": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "path": {
+      "type": "string"
+     },
+     "valid": {
+      "type": "boolean"
+     },
+     "report": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+     }
+    },
+    "required": [
+     "adapter",
+     "mantra_version",
+     "bundle_root",
+     "path",
+     "valid",
+     "report"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": {}
+   },
    "annotations": {
     "readOnlyHint": true,
     "destructiveHint": false,
@@ -215,6 +325,62 @@
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "adapter": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "version"
+      ],
+      "additionalProperties": {}
+     },
+     "mantra_version": {
+      "type": "string"
+     },
+     "native_schema": {
+      "type": "string"
+     },
+     "project_id": {
+      "type": "string"
+     },
+     "job_id": {
+      "type": "string"
+     },
+     "execution_state": {
+      "type": "string",
+      "enum": [
+       "submitted",
+       "running",
+       "cancelling",
+       "completed",
+       "partial",
+       "failed",
+       "cancelled",
+       "unknown"
+      ]
+     }
+    },
+    "required": [
+     "adapter",
+     "mantra_version",
+     "native_schema",
+     "project_id",
+     "job_id",
+     "execution_state"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": {}
    },
    "annotations": {
     "readOnlyHint": true,
@@ -249,6 +415,110 @@
     ],
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false
+   },
+   "outputSchema": {
+    "type": "object",
+    "properties": {
+     "adapter": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "version"
+      ],
+      "additionalProperties": {}
+     },
+     "mantra_version": {
+      "type": "string"
+     },
+     "native_schemas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "identity": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+     },
+     "execution_state": {
+      "type": "string",
+      "enum": [
+       "submitted",
+       "running",
+       "cancelling",
+       "completed",
+       "partial",
+       "failed",
+       "cancelled",
+       "unknown"
+      ]
+     },
+     "artifact_state": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+     },
+     "scientific_status": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "success",
+         "partial",
+         "failed"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "warnings_count": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "failures_count": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+     },
+     "result": {
+      "anyOf": [
+       {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "adapter",
+     "mantra_version",
+     "native_schemas",
+     "identity",
+     "execution_state",
+     "artifact_state",
+     "scientific_status",
+     "warnings_count",
+     "failures_count",
+     "result"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": {}
    },
    "annotations": {
     "readOnlyHint": true,

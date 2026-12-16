@@ -159,3 +159,32 @@ describe("resources name a project and an immutable identity", () => {
     }
   });
 });
+
+describe("declared output schemas", () => {
+  test("the state-bearing tools declare what a client may rely on, and keep the standings apart", async () => {
+    const { connect } = await import("./harness.ts");
+    const { scenario } = await import("./scenario.ts");
+    const s = await scenario();
+    const session = await connect({ mantra: s.mantra, project_roots: [s.projectsRoot], bundle_roots: [s.bundlesRoot] });
+    try {
+      const { tools } = await session.client.listTools();
+      const schema = (name: string) => tools.find((t) => t.name === name)!.outputSchema as any;
+      for (const name of ["mantra_project_runs", "mantra_verify_bundle", "mantra_job_status", "mantra_run_result"]) {
+        expect(schema(name)?.type).toBe("object");
+      }
+      const result = schema("mantra_run_result");
+      expect(result.required).toEqual(expect.arrayContaining(["execution_state", "artifact_state", "scientific_status"]));
+      expect(result.properties.execution_state.enum).toContain("unknown");
+      expect(result.properties.scientific_status.anyOf ?? result.properties.scientific_status.enum ?? result.properties.scientific_status.type).toBeDefined();
+      // A result that is a refusal is an error, not a document of the declared form.
+      const refused = await session.client.callTool({ name: "mantra_run_result", arguments: { project_id: "proj-20200101-000000-0000", attempt_id: s.okAttempt } });
+      expect(refused.isError).toBe(true);
+      // A failed attempt conforms with a null scientific status.
+      const failed = await session.client.callTool({ name: "mantra_run_result", arguments: { project_id: s.projectId, attempt_id: s.failedAttempt } });
+      expect(failed.isError ?? false).toBe(false);
+      expect((failed.structuredContent as any).scientific_status).toBeNull();
+    } finally {
+      await session.close();
+    }
+  }, 120_000);
+});

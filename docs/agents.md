@@ -70,7 +70,7 @@ cancels.
 | Provider | What it is | Default model |
 | --- | --- | --- |
 | `claude-cli` | the Claude Code CLI in print mode: `claude -p --tools "" --no-session-persistence`, as MANTRA's `claude-sonnet` wrapper did | `sonnet` |
-| `anthropic-api` | one Messages call with a structured output through the Anthropic SDK; credentials are the SDK's own (`ant auth login`, or `ANTHROPIC_API_KEY`); a policy decline is retried on the API's default fallback model | `claude-opus-5-5` |
+| `anthropic-api` | (checked with one real call on `claude-sonnet-5-5`, 2026-12-16) one Messages call with a structured output through the Anthropic SDK; credentials are the SDK's own (`ant auth login`, or `ANTHROPIC_API_KEY`); a policy decline is retried on the API's default fallback model | `claude-opus-5-5` |
 | `stub` | no model: answers from `MANTRA_AGENT_STUB` and appends each prompt to `MANTRA_AGENT_RECORD` | |
 
 A provider is sent, and only sent: the agent's standing instructions; the request's rules; the
