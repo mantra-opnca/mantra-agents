@@ -274,6 +274,13 @@
             "null"
           ]
         },
+        "endpoint": {
+          "description": "The endpoint the workspace follows by its declared id (issue #423); absent for every\nendpoint. A model's declared id, never redacted.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "labels": {
           "description": "Display labels are on.",
           "type": "boolean"
