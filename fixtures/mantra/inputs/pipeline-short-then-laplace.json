@@ -1,0 +1,5 @@
+{"schema_version": "mantra.fit-pipeline-request/v1alpha1",
+ "stages": [
+  {"id": "short", "optimizer": "rtr", "config": {"max_iterations": 1}},
+  {"id": "laplace", "optimizer": "rtr", "from": "short", "config": {"max_iterations": 60}}
+ ]}

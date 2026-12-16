@@ -1,0 +1,15 @@
+{
+  "name": "mantra-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "mantra-mcp": "./src/main.ts" },
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@mantra/contract": "workspace:*",
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0"
+  }
+}
