@@ -55,6 +55,8 @@ export interface ConvergenceFacts {
   notConverged: string[];
   /** The attempt selected on the screen, where it is a project attempt. */
   selected?: string;
+  /** Other names the screen gives an attempt: a shown comparison's letters (`A`, `B`). */
+  aliases?: Record<string, string>;
 }
 
 /** Whether a record says, natively, that its fit converged. */
@@ -92,7 +94,17 @@ export function convergenceFacts(request: AgentRequest, context: ReadContext | u
   const selected = attemptsOnScreen(request)[0];
   const artifacts = Array.isArray(request.screen.artifacts) ? request.screen.artifacts : [];
   const isSelected = artifacts.some((a) => isObject(a) && a.selected === true && a.attempt === selected);
+  const aliases: Record<string, string> = {};
+  const comparison = request.screen.comparison;
+  if (isObject(comparison) && Array.isArray(comparison.candidates)) {
+    for (const candidate of comparison.candidates) {
+      if (isObject(candidate) && typeof candidate.letter === "string" && typeof candidate.attempt === "string") {
+        aliases[candidate.letter] = candidate.attempt;
+      }
+    }
+  }
   return {
+    aliases,
     converged: [...said].filter(([, c]) => c).map(([id]) => id),
     notConverged: [...said].filter(([, c]) => !c).map(([id]) => id),
     selected: isSelected ? selected : undefined,

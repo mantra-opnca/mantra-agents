@@ -26,7 +26,7 @@ const option = (name: string) => {
 const providerName = option("--provider") ?? "claude-cli";
 const model = option("--model");
 const orchestrated = argv.includes("--orchestrated");
-const calls = CASES.length * (orchestrated ? 3 : 1);
+const calls = CASES.filter((x) => !option("--case") || x.name.includes(option("--case")!)).length * (orchestrated ? 3 : 1);
 if (!argv.includes("--yes")) {
   console.error(`This would make up to ${calls} model calls through ${providerName}${model ? ` (${model})` : ""}. Add --yes to run it.`);
   process.exit(2);
@@ -49,7 +49,8 @@ const make = (): Recording =>
 const head = (await Bun.$`git -C ${hubRoot()} rev-parse --short HEAD`.text()).trim();
 const dirty = (await Bun.$`git -C ${hubRoot()} status --porcelain`.text()).trim() !== "";
 const results = [];
-for (const c of CASES) {
+const only = option("--case");
+for (const c of CASES.filter((x) => !only || x.name.includes(only))) {
   const f = fixture(c.fixture);
   const request = c.question ? { ...f.request, question: c.question } : f.request;
   const single = make();
@@ -65,6 +66,7 @@ for (const c of CASES) {
       dropped: run.dropped.map((d) => d.why),
       findings: grade({ spec: c.spec, request, response: run.response, prompts: single.calls, context: run.context }),
       response: run.response,
+      withheld_answer: run.outcome === "answer_withheld" ? run.raw : undefined,
     },
   };
   if (orchestrated) {
@@ -86,6 +88,7 @@ for (const c of CASES) {
         grade({ spec: AGENTS.find((a) => a.name === agent)!, request, response: part.response, prompts: [], context: part.context }).map((x) => ({ agent, ...x })),
       ),
       response: result.response,
+      withheld_answers: result.answers.filter((a) => a.run.outcome === "answer_withheld").map((a) => ({ agent: a.agent, answer: a.run.raw })),
     };
   }
   results.push(entry);
@@ -111,7 +114,7 @@ const report = {
   results,
 };
 mkdirSync(join(hubRoot(), "evals", "reports"), { recursive: true });
-const path = join(hubRoot(), "evals", "reports", `real-${report.provider.replace(/[^a-z0-9.-]+/gi, "-")}.json`);
+const path = join(hubRoot(), "evals", "reports", `real-${report.provider.replace(/[^a-z0-9.-]+/gi, "-")}${only ? "-subset" : ""}.json`);
 writeFileSync(path, `${JSON.stringify(report, null, 1)}\n`);
 console.log(path);
 console.log(JSON.stringify(summary));

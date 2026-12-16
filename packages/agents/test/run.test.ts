@@ -98,6 +98,25 @@ describe("the claim guard", () => {
     expect(forbiddenClaims(say("The fit converged."), { converged: ["fit-a"], notConverged: ["fit-b"], selected: "fit-b" }).map((c) => c.kind)).toEqual(["convergence"]);
     expect(forbiddenClaims(say("The fit converged."), { converged: ["fit-a"], notConverged: ["fit-b"], selected: "fit-a" })).toEqual([]);
   });
+  test("a sentence about two fits is read clause by clause, with a comparison's letters", () => {
+    const facts = { converged: ["fit-a"], notConverged: ["fit-b"], selected: "fit-b", aliases: { A: "fit-a", B: "fit-b" } };
+    for (const message of [
+      "fit-a converged and fit-b did not.",
+      "A converged under LaplaceContinuous, while B is partial (`converged: false`).",
+      "B: scientific status partial, `converged: false`, 1 warning.",
+      "A: scientific status success and it converged (`converged: true`).",
+      "Only A converged; B stopped at its iteration limit.",
+    ]) {
+      expect(forbiddenClaims(say(message), facts)).toEqual([]);
+    }
+    for (const message of ["B converged, as A did.", "A and B both converged.", "Both runs converged.", "B: `converged: true`... it converged."]) {
+      expect(forbiddenClaims(say(message), facts).map((c) => c.kind)).toContain("convergence");
+    }
+  });
+  test("the rule's own wording, shown when an answer is withheld, is not itself a claim", () => {
+    const [claim] = forbiddenClaims(say("The fit converged."), none);
+    expect(forbiddenClaims(say(`The answer was withheld because it broke a rule: ${claim!.rule}.`), none)).toEqual([]);
+  });
   test("a claim in a proposal's rationale counts", () => {
     const response = { ...say("See below."), proposals: [{ command: "plot", argument: "fit", rationale: "the fit converged, so look at the trace" }] };
     expect(forbiddenClaims(response, none).map((c) => c.kind)).toEqual(["convergence"]);

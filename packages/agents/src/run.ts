@@ -42,6 +42,8 @@ export interface AgentRun {
   /** Proposals the model made that were dropped, with why. */
   dropped: { proposal: Proposal; why: string }[];
   context?: ReadContext;
+  /** The model's answer before any check, where it gave one. For reports; never shown to the user. */
+  raw?: AgentResponse;
 }
 
 function plural(n: number, word: string): string {
@@ -98,6 +100,7 @@ export async function answerRequest(spec: AgentSpec, request: AgentRequest, opti
         outcome: "answer_withheld",
         dropped: answer.proposals.map((proposal) => ({ proposal, why: "the answer was withheld" })),
         context,
+        raw: answer,
       };
     }
     const allowed = new Set(spec.commands);

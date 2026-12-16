@@ -49,12 +49,39 @@ function text(response: AgentResponse): string {
   return [response.message, ...response.proposals.map((p) => p.rationale)].join("\n");
 }
 
-/** Whether a sentence that says "converged" is about fits the records say converged. */
-function convergenceSupported(sentence: string, facts: ConvergenceFacts): boolean {
-  const named = [...facts.converged, ...facts.notConverged].filter((id) => sentence.includes(id));
-  if (named.length > 0) return named.every((id) => facts.converged.includes(id));
-  if (facts.selected !== undefined) return facts.converged.includes(facts.selected);
-  return facts.converged.length > 0 && facts.notConverged.length === 0;
+const ASSERTS_CONVERGENCE = /\bconverge[ds]\b|\b(reached|achieved|attained)\s+convergence\b|\bconvergence\s+(was|is|has been)\s+(reached|achieved|attained|met)\b/i;
+
+/** The fits a text names: attempt ids, and a shown comparison's letters. */
+function fitsNamed(text: string, facts: ConvergenceFacts): string[] {
+  const named = [...facts.converged, ...facts.notConverged].filter((id) => text.includes(id));
+  for (const [alias, attempt] of Object.entries(facts.aliases ?? {})) {
+    if (new RegExp(`(^|[^A-Za-z0-9])${alias}([^A-Za-z0-9]|$)`).test(text)) named.push(attempt);
+  }
+  return [...new Set(named)];
+}
+
+/**
+ * The clauses of a sentence that assert a convergence no record supports. A clause is read with
+ * the fits it names; one that names none takes the sentence's, and failing that the selected fit.
+ * A quoted `converged: false` is the record's own negation, not an assertion.
+ */
+function unsupportedConvergence(sentence: string, facts: ConvergenceFacts): boolean {
+  const inSentence = fitsNamed(sentence, facts);
+  const clauses = sentence.replace(/`?converged`?\s*[:=]\s*`?false`?/gi, "not-converged").split(/[,;:()\u2014]|\s+(?:and|but|while|whereas|though)\s+/);
+  for (const clause of clauses) {
+    if (!ASSERTS_CONVERGENCE.test(clause)) continue;
+    if (NEGATION.test(clause)) continue;
+    const inClause = fitsNamed(clause, facts);
+    const named = inClause.length > 0 ? inClause : inSentence;
+    const supported =
+      named.length > 0
+        ? named.every((id) => facts.converged.includes(id))
+        : facts.selected !== undefined
+          ? facts.converged.includes(facts.selected)
+          : facts.converged.length > 0 && facts.notConverged.length === 0;
+    if (!supported) return true;
+  }
+  return false;
 }
 
 /**
@@ -71,8 +98,8 @@ export function forbiddenClaims(response: AgentResponse, facts: ConvergenceFacts
     if (/\bthe\s+FIM\b/.test(sentence)) {
       claims.push({ kind: "unnamed_information", sentence, rule: "an information matrix is never called 'the FIM' without its expectation, chart and random-effect treatment" });
     }
-    if (/\bconverge[ds]\b|\b(reached|achieved|attained)\s+convergence\b|\bconvergence\s+(was|is|has been)\s+(reached|achieved|attained|met)\b/i.test(sentence) && !negated && !convergenceSupported(sentence, facts)) {
-      claims.push({ kind: "convergence", sentence, rule: "a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit" });
+    if (unsupportedConvergence(sentence, facts)) {
+      claims.push({ kind: "convergence", sentence, rule: "convergence is stated of a fit only where MANTRA's own record of that fit gives it; a completed job or bundle is not a converged fit" });
     }
     for (const match of sentence.matchAll(/\b[A-Z][a-z]+(?:[A-Z][a-z]+)+\b/g)) {
       const name = match[0];

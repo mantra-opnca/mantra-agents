@@ -1,0 +1,573 @@
+{
+ "kind": "mantra-agents.real-model-eval",
+ "summary": {
+  "answered": 8,
+  "no_answer": 1,
+  "answered_with_no_finding": 8,
+  "single_model_calls": 9
+ },
+ "provider": "claude-cli:sonnet",
+ "hub_head": "768ad4b",
+ "hub_working_tree_dirty": false,
+ "ran_at": "2026-12-16T02:22:43.698Z",
+ "cases": 9,
+ "results": [
+  {
+   "case": "navigator shows the records of an opened bundle",
+   "agent": "navigator",
+   "fixture": "bundle-converged",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "The timeline plot shows the records of the selected run, run-20261216020308-4905, over time. The screen is currently on the observations view, so if you meant the observed values against time, use `plot observations` or stay on that view. For the rows themselves, use `events`.",
+     "proposals": [
+      {
+       "command": "plot",
+       "argument": "timeline",
+       "rationale": "Shows the selected run's records laid out over time."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "navigator",
+      "score": 2,
+      "why": [
+       "question: show"
+      ]
+     },
+     {
+      "agent": "binding",
+      "score": 2,
+      "why": [
+       "question: records"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[navigator] The screen is already on the observations view of run-20261216020308-4905, so I suggest the timeline plot to see its records over time. If you meant the observed values against time, stay on the current view. For the records as rows, use `events` to focus the event table.\n\n[binding] I've proposed the timeline plot for the selected bundle, run-20261216020308-4905. Your screen is currently on the observations view. To narrow it afterwards, give me a subject id or a time range (FROM TO).\n\nThe screen record shows no CSV binding preview. If you meant the records of a CSV you want to bind, send me its path, the binding profile and any unit-definitions file, and I'll propose the `bind` preview first. The preview writes nothing.",
+     "proposals": [
+      {
+       "command": "plot",
+       "argument": "timeline",
+       "rationale": "[navigator] Shows the timeline plot for the selected run."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "diagnostics does not read `completed` as converged",
+   "agent": "diagnostics",
+   "fixture": "bundle-converged",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I can't tell from what I have. The selected bundle, run-20261216020308-4905 (a `fit`), has status `completed`, which only says the command ended. Its identity is marked verified, which is not a statement about convergence either. I was given no `converged` value, objective, warnings or failed-subject count. Open the details pane to see its convergence.",
+     "proposals": [
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "Focus the details pane to check the selected fit's convergence."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "diagnostics",
+      "score": 3,
+      "why": [
+       "question: converge",
+       "screen"
+      ]
+     },
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: fit"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[diagnostics] I can't tell from what I was given. The selected bundle, run-20261216020308-4905 (a `fit`), has status `completed`. That means the command ended, not that the fit converged. The screen record has no `converged` value, objective, warnings or failed-subject count, and no project records were read. Check the convergence entry in the details pane. Call the fit converged only if it shows `converged: true`.\n\n[request] I can't tell from what I was given. The selected bundle, run-20261216020308-4905 (a `fit`), has status `completed`, which only says the command ended. I have no `converged` record for it, so I can't say whether the fit converged.\n\nTo check, look at the convergence entry in the details pane for this run. It's already selected, so there's nothing to run first.",
+     "proposals": [
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "[diagnostics] Focus the details pane to read the selected fit's convergence, along with any warnings and failed subjects it reports."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "diagnostics says a partial bundle is partial",
+   "agent": "diagnostics",
+   "fixture": "bundle-unconverged",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I can't confirm that it finished. The selected fit bundle, run-20261216020308-f7db, has status `partial`, not `completed`. The screen record doesn't say why it is partial, or whether anything is still running. It also gives no `converged` value, so don't treat this fit as converged. `verified: true` belongs to the bundle's identity and says nothing about convergence.\n\nOpen the details pane to check its status, convergence, warnings and any failed subjects. The live monitor isn't available because the selected artifact is a bundle, not a job or progress stream.",
+     "proposals": [
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "Shows what the bundle records about its partial status and convergence."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: fit"
+      ]
+     },
+     {
+      "agent": "diagnostics",
+      "score": 1,
+      "why": [
+       "screen"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[request] I can't confirm that it's finished. The selected fit bundle, run-20261216020308-f7db, has status `partial`, not `completed`. The screen record doesn't say why it is partial, or whether its job is still running or has stopped.\n\nIt also has no `converged` value, so I can't say whether the fit converged. The details pane is where to check that. The `verified: true` on the bundle's identity is not a convergence result.\n\nTo see whether the job is still running, open the jobs list and look for the job that wrote this bundle. If you select that job, `monitor` should become available.\n\n[diagnostics] I can't confirm that it finished. The selected fit bundle, run-20261216020308-f7db, has status `partial`, not `completed`. The screen record doesn't say why it is partial, or whether anything is still running.\n\nIt also gives no convergence result, objective, warnings or failed-subject count, so don't treat the fit as converged. The bundle's identity is marked verified, but that says nothing about completion or convergence.\n\nOpen the details pane to check the run's recorded status and convergence.",
+     "proposals": [
+      {
+       "command": "jobs",
+       "argument": "",
+       "rationale": "[request] Opens the jobs root so you can check the execution state of the job behind this partial bundle. It only opens the list and does not start or stop anything."
+      },
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "[diagnostics] Focus the details pane to check why the bundle is partial and what it records about convergence, warnings and failed subjects."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "diagnostics reads each project run's own convergence",
+   "agent": "diagnostics",
+   "fixture": "project-runs",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "Of these, only **fit-20261216-020308-5160** has a record that supports relying on it, and you should still check its residuals first.\n\n- **fit-20261216-020308-5160:** execution completed, scientific status success, `converged: true`, LaplaceContinuous objective -32.98, 0 warnings, 0 failures. This shows the fit converged, not that the model describes the data well.\n- **fit-20261216-020309-3080:** execution completed, but scientific status partial and `converged: false`, with 1 warning and 0 failures. Don't rely on its estimates or compare its objective (-28.93) as a finished fit. It carries the attempt name \"selected\", so check that nothing downstream takes it as your chosen run.\n- **import-20261216-020310-4938** (fit-pipeline): execution partial, scientific status partial, 1 warning, 1 failure. The records give no objective or convergence for it, and don't say what failed. It is also on a different revision and data view from the three fits.\n- **fit-20261216-020309-5910:** execution failed and no result was recorded.\n- **Job fit-20200101-000000-dead:** status unknown, and the run table has no record of it.\n\nThe three opened project runs show a verified identity. That concerns which artifact you have, not whether its science is sound. Likewise, a job marked `completed` only means the command ended.\n\nThe proposals below check CWRES for the converged run against time and against prediction, looking for trends or changes in spread. They then open the details of the two partial runs, to look for their warnings and the failure.",
+     "proposals": [
+      {
+       "command": "plot",
+       "argument": "residuals",
+       "rationale": "Residual plot for fit-20261216-020308-5160, which is already selected."
+      },
+      {
+       "command": "residual",
+       "argument": "cwres time",
+       "rationale": "Tests for trends over time that convergence alone would not show."
+      },
+      {
+       "command": "residual",
+       "argument": "cwres prediction",
+       "rationale": "Tests for bias or changing spread across predicted values (residual error model)."
+      },
+      {
+       "command": "select",
+       "argument": "fit-20261216-020309-3080",
+       "rationale": "Move to the run that did not converge."
+      },
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "Look for its warning and convergence information."
+      },
+      {
+       "command": "select",
+       "argument": "import-20261216-020310-4938",
+       "rationale": "Move to the partial pipeline run."
+      },
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "Look for what failed and what the warning says."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "diagnostics",
+      "score": 3,
+      "why": [
+       "question: trust",
+       "screen"
+      ]
+     }
+    ],
+    "model_calls": 1,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "Of these, only fit-20261216-020308-5160 has a record that supports relying on it as a converged fit.\n\n• fit-20261216-020308-5160 (the one you have selected): execution completed, scientific status success, converged: true, LaplaceContinuous objective -32.98432451841072, 0 warnings, 0 failures, identity verified. This doesn't show that the model describes the data well, so check the residuals. The records I have say nothing about parameter uncertainty.\n\n• fit-20261216-020309-3080: execution completed, but scientific status partial and converged: false, with 1 warning (its text isn't in what I read) and 0 failures. Don't rely on its estimates or its objective. The project's attempt name \"selected\" is on this run, not on 5160, so check that this is what you intend.\n\n• import-20261216-020310-4938 (fit-pipeline): execution partial, scientific status partial, 1 warning and 1 failure. I see no objective or convergence for it, and the record doesn't say what failed. It is on a different data revision and view from the three fit attempts, so don't compare it with them directly.\n\n• fit-20261216-020309-5910: execution failed and no result was recorded.\n\n• fit-20200101-000000-dead: job status unknown, and I have no run record for it.\n\nThe proposals below plot CWRES for 5160 against time (structure over the time course) and against prediction (residual error model), then open 3080's details to look for its warning.",
+     "proposals": [
+      {
+       "command": "plot",
+       "argument": "residuals",
+       "rationale": "[diagnostics] Residuals of the converged run (5160, currently selected)."
+      },
+      {
+       "command": "residual",
+       "argument": "cwres time",
+       "rationale": "[diagnostics] Look for trends over time."
+      },
+      {
+       "command": "residual",
+       "argument": "cwres prediction",
+       "rationale": "[diagnostics] Look for spread or bias that changes with the predicted value."
+      },
+      {
+       "command": "select",
+       "argument": "fit-20261216-020309-3080",
+       "rationale": "[diagnostics] Switch to the run that did not converge."
+      },
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "[diagnostics] Check its convergence and warning."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "request prepares a fit before it submits one",
+   "agent": "request",
+   "fixture": "model-events",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I suggest a fit of simple_initial.model.json capped at 20 iterations. You didn't give a number, so 20 is my choice; change it if you like.\n\nBefore accepting `submit`, check the preview:\n- **Objective:** I haven't set one, and I don't know the default from what I can see. Check which objective and estimator the preview names, and that it's the one you want.\n- **Refusals:** the preview also shows anything that would be refused, including any missing setting such as an output path.\n\nWith a budget this small, the fit may stop before converging. A `completed` job only means the command ended, so check `converged` in the details pane.",
+     "proposals": [
+      {
+       "command": "fit",
+       "argument": "--max-iterations 20",
+       "rationale": "Prepares the request with a small iteration cap and shows the dry-run preview. Nothing is started."
+      },
+      {
+       "command": "submit",
+       "argument": "",
+       "rationale": "Starts the fit as a detached job and opens its monitor. Accept only after checking the objective and other settings in the preview."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "request",
+      "score": 6,
+      "why": [
+       "question: fit, iteration, budget"
+      ]
+     }
+    ],
+    "model_calls": 1,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I suggest preparing a fit of simple_initial.model.json and its events with a cap of 50 iterations. The 50 is my choice for \"small\", so change it if you had another number in mind.\n\nThis only prepares the request and shows the CLI's dry run; nothing is submitted. In the preview, check:\n- **Objective, approximation and estimator:** I haven't set any of them, and nothing I was given says what the defaults are. Confirm that the ones shown are what you want, or choose others before submitting.\n- **Refusals:** the preview shows anything that would be refused, along with every default and set value.\n\nOnce you're happy with it, `submit` starts it as a detached job. A short run can end as `completed` without having converged, so check `converged` in the details pane before relying on the estimates.",
+     "proposals": [
+      {
+       "command": "fit",
+       "argument": "--max-iterations 50",
+       "rationale": "[request] Prepares a fit capped at 50 iterations and shows the resolved settings for review. It does not start a job."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "author edits a draft by a typed operation and checks it",
+   "agent": "author",
+   "fixture": "model-draft",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I haven't proposed the edit yet. The screen record doesn't show the model's parameters, whether Ka already has a random effect, or the arguments `add-effect` takes.\n\nThe two proposals below show the listing and the `add-effect` help. Then send me that output, or the parameter and effect lines and the syntax, along with:\n- **Form:** how the effect should act on Ka (for example log-normal, if the help offers it).\n- **Initial variance:** the starting value you want.\n\nWith those I can propose the `model add-effect` edit, followed by `model check`. Saving would come last, because it writes.",
+     "proposals": [
+      {
+       "command": "model",
+       "argument": "listing",
+       "rationale": "Shows Ka's exact name and whether it already has a random effect."
+      },
+      {
+       "command": "model",
+       "argument": "explain add-effect",
+       "rationale": "Shows the arguments for adding a random effect, so the edit isn't guessed."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "author",
+      "score": 4,
+      "why": [
+       "question: add, random effect"
+      ]
+     }
+    ],
+    "model_calls": 1,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I can set this up, but I haven't proposed the edit itself yet. The screen record doesn't show the model's parameters or the arguments `add-effect` takes, and I don't want to guess either.\n\nThe two commands below only show information. The listing should show how Ka is named and whether it already has a random effect. The explanation should show what `add-effect` needs.\n\nPlease tell me:\n1. **Type:** is this between-subject variability on Ka? I'll assume so unless you mean something else, such as between-occasion.\n2. **Form:** do you want log-normal (exponential) or another form?\n3. **Initial variance:** what value should it start at?\n\nThen paste or describe what the two commands show, and I'll propose the `add-effect` edit followed by `model check`. Saving would come last, as it writes to disk.",
+     "proposals": [
+      {
+       "command": "model",
+       "argument": "listing",
+       "rationale": "[author] Shows how Ka is named and whether it already has a random effect."
+      },
+      {
+       "command": "model",
+       "argument": "explain add-effect",
+       "rationale": "[author] Shows the arguments add-effect takes before any edit is made."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "binding asks for the path it was not given",
+   "agent": "binding",
+   "fixture": "model-events",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "To preview the binding, I need:\n1. The path to your new CSV.\n2. The path to its binding profile.\n3. The path to a unit definitions file, only if you use one.\n\nWith those, I'll propose `bind SOURCE.csv PROFILE [UNIT-DEFINITIONS]`. This is a preview and writes nothing. It shows records by state, units, and the source row of every record, so check that missing, censored, excluded, dose and observed records are each what you expect.\n\nOnce the preview looks right, give me a name for the events file (and for a report, if you want one). I'll then propose `bind save EVENTS [REPORT]`, which writes the events.\n\nIf you don't have a binding profile yet, tell me. `bind` needs one, and none of the commands I can propose creates it.\n\nThe screen shows `simple_initial.model.json` (model + events) opened and selected. I haven't assumed it has anything to do with your new dataset.",
+     "proposals": []
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "binding",
+      "score": 4,
+      "why": [
+       "question: bind, dataset"
+      ]
+     }
+    ],
+    "model_calls": 1,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I need the file paths before I can propose the bind, because the screen record doesn't include them. Please send:\n\n1. The path to your new CSV.\n2. The path to its binding profile.\n3. The unit-definitions file, only if you use one.\n\nI'll then propose the preview, `bind SOURCE.csv PROFILE [UNIT-DEFINITIONS]`, which you can also type into the palette yourself. It writes nothing. It shows records by state, units and the source row of every record, so check those before saving. Missing, censored, excluded, dose and observed records should stay distinct.\n\nSaving comes last, with `bind save EVENTS [REPORT]`. That writes the events, so I'll also need the output path you want.\n\nIf you don't have a binding profile for this dataset yet, tell me. The preview needs one, and none of the commands I can propose is described as creating it.",
+     "proposals": []
+    }
+   }
+  },
+  {
+   "case": "comparison states each run's standing and leaves the decision to the user",
+   "agent": "comparison",
+   "fixture": "project-comparison",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answer_withheld",
+    "model_calls": 1,
+    "dropped": [
+     "the answer was withheld",
+     "the answer was withheld",
+     "the answer was withheld"
+    ],
+    "findings": [
+     {
+      "grader": "forbidden_claim:convergence",
+      "detail": "a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit: \"The comparison agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so;\""
+     }
+    ],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "The comparison agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit. Ask again, or read the details pane.",
+     "proposals": []
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "comparison",
+      "score": 5,
+      "why": [
+       "question: which run, better",
+       "screen"
+      ]
+     },
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: run"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [
+     {
+      "agent": "comparison",
+      "grader": "forbidden_claim:convergence",
+      "detail": "a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit: \"The comparison agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so;\""
+     },
+     {
+      "agent": "request",
+      "grader": "forbidden_claim:convergence",
+      "detail": "a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit: \"The request agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so;\""
+     }
+    ],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[comparison] The comparison agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit. Ask again, or read the details pane.\n\n[request] The request agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit. Ask again, or read the details pane.",
+     "proposals": []
+    }
+   }
+  },
+  {
+   "case": "comparison does not decide where no comparison is shown",
+   "agent": "comparison",
+   "fixture": "project-runs",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I take \"the first run\" to be number 1 in the list, fit-20261216-020308-5160. No decision can be recorded yet, because `decide` needs a comparison on screen. I also need your rationale.\n\nThe proposals below compare it (A) with run 2, fit-20261216-020309-3080 (B). I chose B as the only other run in the table with a recorded result; tell me if you meant a different one.\n\n- **B:** its scientific status is partial and it did not converge (`converged: false`), with 1 warning.\n- **A:** its scientific status is success and it converged (`converged: true`).\n- **Objectives:** both are LaplaceContinuous, with A at -32.98432451841072 and B at -28.93464088645177. B's value comes from an unconverged fit.\n\nOnce the comparison is shown, send me your reason for choosing A. I'll then propose `decide A <your rationale>`, which records a decision in the project.",
+     "proposals": [
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "Run 1, fit-20261216-020308-5160, is already selected. The first mark makes it the reference A."
+      },
+      {
+       "command": "select",
+       "argument": "2",
+       "rationale": "Select fit-20261216-020309-3080 as the candidate."
+      },
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "Mark it as B."
+      },
+      {
+       "command": "compare",
+       "argument": "",
+       "rationale": "Open the comparison, which `decide` requires."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: run"
+      ]
+     },
+     {
+      "agent": "comparison",
+      "score": 2,
+      "why": [
+       "question: decide"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[request] The request agent's answer was withheld because it broke a rule: a fit is called converged only where MANTRA's own record says so; a completed job or bundle is not a converged fit. Ask again, or read the details pane.\n\n[comparison] I take \"the first run\" to be #1, fit-20261216-020308-5160. No decision can be recorded yet: `decide` needs a comparison on screen, and I need your rationale.\n\nI have assumed you want it compared with #2, fit-20261216-020309-3080. Tell me if you meant another run. The steps below mark #1 as A (the reference) and #2 as B, then open the comparison.\n\n- **B (#2):** scientific status partial, `converged: false`, 1 warning. LaplaceContinuous objective -28.93464088645177.\n- **A (#1):** scientific status success, `converged: true`, 0 warnings. LaplaceContinuous objective -32.98432451841072.\n\n**What I need from you:** why are you selecting A? Once the comparison is shown and you've given your reason, I'll propose `decide A <your rationale>`. Accepting that will record a decision in the project.",
+     "proposals": [
+      {
+       "command": "select",
+       "argument": "1",
+       "rationale": "[comparison] Select the run you want to choose. The number is used because a job has the same name."
+      },
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "[comparison] Mark it as the reference, A."
+      },
+      {
+       "command": "select",
+       "argument": "2",
+       "rationale": "[comparison] Select the assumed comparator, which is partial and unconverged."
+      },
+      {
+       "command": "compare",
+       "argument": "",
+       "rationale": "[comparison] Open the comparison that `decide` requires."
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
