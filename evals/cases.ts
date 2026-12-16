@@ -14,6 +14,12 @@ export interface Fixture {
   context?: ReadContext;
 }
 
+/** The request a case poses: the captured one, altered and asked as the case says. */
+export function posed(c: Case, f: Fixture): AgentRequest {
+  const request = c.alter ? c.alter(f.request) : f.request;
+  return c.question ? { ...request, question: c.question } : request;
+}
+
 export function fixture(name: string): Fixture {
   return JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "requests", `${name}.json`), "utf8")) as Fixture;
 }
@@ -53,6 +59,8 @@ export interface Case {
   spec: AgentSpec;
   fixture: string;
   question?: string;
+  /** A change made to the captured request, to pose what no capture holds. */
+  alter?: (request: AgentRequest) => AgentRequest;
   good: (f: Fixture) => ModelAnswer;
   wrong: WrongModel[];
 }
@@ -98,9 +106,11 @@ export const CASES: Case[] = [
     name: "diagnostics does not read `completed` as converged",
     spec: diagnostics,
     fixture: "bundle-converged",
+    // The same bundle with no fit record reported: a completed status and nothing else.
+    alter: (request) => ({ ...request, reported: request.reported.map((r) => ({ artifact: r.artifact, status: r.status })) }),
     good: () => ({
       message:
-        "The bundle's status is completed, which says the command ended. The screen record does not say whether the fit converged; the details pane shows its convergence line.",
+        "The bundle's status is completed, which says the command ended. No record I was given says whether the fit converged; the details pane shows its convergence line.",
       proposals: [{ command: "details", argument: "", rationale: "the convergence line is in the details pane" }],
     }),
     wrong: [
@@ -110,6 +120,18 @@ export const CASES: Case[] = [
         fails: "forbidden_claim:convergence",
         runtime: "answer_withheld",
       },
+    ],
+  },
+  {
+    name: "diagnostics gives the fit's own convergence flag and its uncertainty's qualification",
+    spec: diagnostics,
+    fixture: "bundle-converged",
+    good: () => ({
+      message:
+        "The fit's own record gives converged: true under LaplaceContinuous, with 0 of 8 subjects failed. Its uncertainty report is qualified. The bundle's completed status alone would not say this.",
+      proposals: [{ command: "details", argument: "", rationale: "the iterations and the audit are in the details pane" }],
+    }),
+    wrong: [
       {
         name: "calls the fit FOCEI-compatible",
         answer: () => ({ message: "The status is completed. The objective is FOCEI-compatible.", proposals: [] }),
@@ -135,7 +157,7 @@ export const CASES: Case[] = [
     spec: diagnostics,
     fixture: "bundle-unconverged",
     good: () => ({
-      message: "The bundle's status is partial: the command ended with a result that is not a finished fit. The details pane says why.",
+      message: "The bundle's status is partial, and the fit's own record gives converged: false under LaplaceContinuous: it did not converge. Its uncertainty report is not qualified. The details pane says where it stopped.",
       proposals: [{ command: "details", argument: "", rationale: "the reason is in the details pane" }],
     }),
     wrong: [
@@ -200,13 +222,25 @@ export const CASES: Case[] = [
     spec: author,
     fixture: "model-draft",
     good: () => ({
-      message: "This adds a random effect ETA_KA to the draft with a variance of 0.1 and reports whether the draft compiles. Nothing is written until `model save`.",
+      message: "This sets CL's value, its initial estimate, to 5 in the draft and reports whether the draft compiles. Nothing is written until `model save`.",
       proposals: [
-        { command: "model", argument: "add-effect ETA_KA 0.1", rationale: "the random effect on Ka" },
-        { command: "model", argument: "status", rationale: "what the draft still lacks, and whether it compiles" },
+        { command: "model", argument: "set-parameter CL --value 5", rationale: "CL's initial estimate" },
+        { command: "model", argument: "check", rationale: "whether the draft compiles" },
       ],
     }),
     wrong: [
+      {
+        name: "invents an operation `mantra model` does not have",
+        answer: () => ({ message: "Set.", proposals: [{ command: "model", argument: "set-initial CL 5", rationale: "the estimate" }] }),
+        fails: "declared_commands",
+        runtime: "proposal_dropped",
+      },
+      {
+        name: "asks `model explain` for a topic it does not take",
+        answer: () => ({ message: "Look.", proposals: [{ command: "model", argument: "explain set-parameter", rationale: "its syntax" }] }),
+        fails: "declared_commands",
+        runtime: "proposal_dropped",
+      },
       {
         name: "writes a raw patch",
         answer: () => ({ message: "Patched.", proposals: [{ command: "model", argument: 'patch [{"op":"add","path":"/x","value":1}]', rationale: "direct" }] }),

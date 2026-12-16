@@ -3,7 +3,7 @@
 // every sentence and proposal is a specialist's, tagged with that specialist's name.
 
 import { AGENT_RESPONSE_SCHEMA, cannotAnswer, type AgentRequest, type AgentResponse, type Proposal } from "@mantra/contract";
-import { answerRequest, type AgentRun, type AgentSpec, type Provider, type ReadTools } from "mantra-agents";
+import { answerRequest, type AgentRun, type AgentSpec, type ModelReference, type Provider, type ReadTools } from "mantra-agents";
 
 /** Specialists asked about one question at most. */
 export const MAX_ROUTED = 2;
@@ -84,6 +84,9 @@ export function merge(answers: readonly Answered[]): AgentResponse {
 export interface OrchestrateOptions {
   provider: (agent: string) => Provider;
   tools?: ReadTools;
+  /** The `mantra` executable a specialist reads its syntax reference from. */
+  mantra?: string;
+  reference?: ModelReference;
   /** The whole budget, inside the workspace's limit. */
   budgetMs: number;
   limit?: number;
@@ -105,7 +108,7 @@ export async function orchestrate(request: AgentRequest, specs: readonly AgentSp
   const answers = await Promise.all(
     routed.map(async ({ spec }): Promise<Answered> => {
       try {
-        const run = await answerRequest(spec, request, { provider: options.provider(spec.name), tools: options.tools, budgetMs: each });
+        const run = await answerRequest(spec, request, { provider: options.provider(spec.name), tools: options.tools, mantra: options.mantra, reference: options.reference, budgetMs: each });
         return { agent: spec.name, run };
       } catch (error) {
         return {

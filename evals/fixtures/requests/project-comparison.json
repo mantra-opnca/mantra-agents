@@ -1,7 +1,7 @@
 {
  "captured": {
   "mantra": "mantra 0.1.0",
-  "mantra_revision": "20d2a97e",
+  "mantra_revision": "2f979571",
   "steps": [
    "select 1",
    "mark",
@@ -15,7 +15,8 @@
   ]
  },
  "request": {
-  "schema_version": "mantra.ui-agent-request/v1alpha1",
+  "schema_version": "mantra.ui-agent-request/v1alpha2",
+  "session_id": "8620cec2314114bb",
   "question": "which run is better?",
   "rules": [
    "Answer with one JSON object: {\"schema_version\": \"mantra.ui-agent-response/v1alpha1\", \"message\": TEXT, \"proposals\": [{\"command\": ID, \"argument\": TEXT, \"rationale\": TEXT}]}.",
@@ -23,7 +24,9 @@
    "Nothing runs until the user accepts a proposal; propose the smallest sequence that answers the question, in order.",
    "A command marked unavailable says why; propose what makes it available first, or say so in the message.",
    "MANTRA's objectives are named (LaplaceContinuous, ...); never call a fit NONMEM- or FOCEI-compatible, and never call an information matrix 'the FIM' without its definition.",
-   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them."
+   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them.",
+   "`reported` holds what each artifact's own records state; a `completed` run is not a converged fit, and a fit is converged only where its own `converged` flag says so.",
+   "`history` holds this session's earlier questions and what became of the proposals; an accepted proposal has already run."
   ],
   "commands": [
    {
@@ -275,181 +278,253 @@
     "available": true
    }
   ],
+  "history": [],
+  "history_dropped": 0,
+  "reported": [
+   {
+    "artifact": 1,
+    "status": "completed",
+    "fit": {
+     "objective": "LaplaceContinuous",
+     "converged": true,
+     "stopped_at_noise_floor": null,
+     "optimizer": "riemannian_trust_region_product_manifold",
+     "total_subjects": 8,
+     "failed_subjects": 0,
+     "conditional_hessian_audit": null,
+     "uncertainty_unavailable": null
+    },
+    "uncertainty": {
+     "status": "ok",
+     "qualified": true,
+     "metric_outcome": "positive_definite"
+    }
+   },
+   {
+    "artifact": 2,
+    "status": "partial",
+    "fit": {
+     "objective": "LaplaceContinuous",
+     "converged": false,
+     "stopped_at_noise_floor": null,
+     "optimizer": "riemannian_trust_region_product_manifold",
+     "total_subjects": 8,
+     "failed_subjects": 0,
+     "conditional_hessian_audit": null,
+     "uncertainty_unavailable": null
+    },
+    "uncertainty": {
+     "status": "warning",
+     "qualified": false,
+     "metric_outcome": "positive_definite"
+    }
+   },
+   {
+    "artifact": 3,
+    "status": "partial",
+    "fit": {
+     "objective": "LaplaceContinuous",
+     "converged": false,
+     "stopped_at_noise_floor": null,
+     "optimizer": "riemannian_trust_region_product_manifold",
+     "total_subjects": 8,
+     "failed_subjects": 0,
+     "conditional_hessian_audit": null,
+     "uncertainty_unavailable": null
+    }
+   },
+   {
+    "artifact": 4,
+    "status": "unknown"
+   },
+   {
+    "artifact": 5,
+    "status": "completed"
+   },
+   {
+    "artifact": 6,
+    "status": "completed"
+   },
+   {
+    "artifact": 7,
+    "status": "failed"
+   }
+  ],
   "screen": {
-   "actions": 19,
+   "schema_version": "mantra.ui-diagnostic/v1alpha1",
+   "workspace_version": "0.1.0",
+   "full": false,
+   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
+   "terminal": {
+    "columns": 140,
+    "rows": 45,
+    "color": "none",
+    "glyphs": true
+   },
+   "focus": "palette",
+   "view": "compare: estimates",
+   "help_shown": false,
    "artifacts": [
     {
-     "attempt": "fit-20261216-020308-5160",
-     "identity": {
-      "bundle_id": "fit-20261216-020308-5160",
-      "command": "fit",
-      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
-      "verified": true
-     },
      "index": 1,
      "kind": "project run",
-     "name": "fit-20261216-020308-5160",
+     "name": "fit-20261216-033604-99b0",
+     "status": "completed",
      "selected": false,
-     "status": "completed"
-    },
-    {
-     "attempt": "fit-20261216-020309-3080",
      "identity": {
-      "bundle_id": "fit-20261216-020309-3080",
+      "bundle_id": "fit-20261216-033604-99b0",
       "command": "fit",
       "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
       "verified": true
      },
-     "index": 2,
-     "kind": "project run",
-     "name": "fit-20261216-020309-3080",
-     "selected": true,
-     "status": "partial"
+     "attempt": "fit-20261216-033604-99b0"
     },
     {
-     "attempt": "import-20261216-020310-4938",
+     "index": 2,
+     "kind": "project run",
+     "name": "fit-20261216-033605-6d08",
+     "status": "partial",
+     "selected": true,
      "identity": {
-      "bundle_id": "run-20261216020310-9729",
+      "bundle_id": "fit-20261216-033605-6d08",
+      "command": "fit",
+      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
+      "verified": true
+     },
+     "attempt": "fit-20261216-033605-6d08"
+    },
+    {
+     "index": 3,
+     "kind": "project run",
+     "name": "import-20261216-033606-d4f0",
+     "status": "partial",
+     "selected": false,
+     "identity": {
+      "bundle_id": "run-20261216033606-c202",
       "command": "fit-pipeline",
       "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
       "verified": true
      },
-     "index": 3,
-     "kind": "project run",
-     "name": "import-20261216-020310-4938",
-     "selected": false,
-     "status": "partial"
+     "attempt": "import-20261216-033606-d4f0"
     },
     {
      "index": 4,
      "kind": "job",
      "name": "fit-20200101-000000-dead",
-     "selected": false,
-     "status": "unknown"
+     "status": "unknown",
+     "selected": false
     },
     {
      "index": 5,
      "kind": "job",
-     "name": "fit-20261216-020308-5160",
-     "selected": false,
-     "status": "completed"
+     "name": "fit-20261216-033604-99b0",
+     "status": "completed",
+     "selected": false
     },
     {
      "index": 6,
      "kind": "job",
-     "name": "fit-20261216-020309-3080",
-     "selected": false,
-     "status": "completed"
+     "name": "fit-20261216-033605-6d08",
+     "status": "completed",
+     "selected": false
     },
     {
      "index": 7,
      "kind": "job",
-     "name": "fit-20261216-020309-5910",
-     "selected": false,
-     "status": "failed"
+     "name": "fit-20261216-033606-8b90",
+     "status": "failed",
+     "selected": false
     }
    ],
-   "commands": [
-    {
-     "argument": "1",
-     "command": "select",
-     "message": "selected 001 fit-20261216-020308-5160 (project run, completed); nothing was run",
-     "ok": true,
-     "source": "palette"
-    },
-    {
-     "argument": "",
-     "command": "mark",
-     "message": "marked fit-20261216-020308-5160 as A, the reference",
-     "ok": true,
-     "source": "palette"
-    },
-    {
-     "argument": "2",
-     "command": "select",
-     "message": "selected 002 fit-20261216-020309-3080 (project run, partial); nothing was run",
-     "ok": true,
-     "source": "palette"
-    },
-    {
-     "argument": "",
-     "command": "mark",
-     "message": "marked fit-20261216-020309-3080 as B, a candidate",
-     "ok": true,
-     "source": "palette"
-    },
-    {
-     "argument": "",
-     "command": "compare",
-     "message": "compared fit-20261216-020309-3080 with fit-20261216-020308-5160: ranking commensurate, uncertainty commensurate",
-     "ok": true,
-     "source": "palette"
-    }
+   "selection": {
+    "artifact": "fit-20261216-033605-6d08",
+    "subject": null,
+    "replicate": null,
+    "time_window": null,
+    "runs_filter": "",
+    "strip_row": 0,
+    "plot_cursor": 0,
+    "residual": "cwres",
+    "log_y": false,
+    "labels": false,
+    "monitor_held_record": null
+   },
+   "marks": [
+    "fit-20261216-033604-99b0",
+    "fit-20261216-033605-6d08"
    ],
    "comparison": {
-    "candidate": "fit-20261216-020309-3080",
+    "shown": true,
+    "reference": "fit-20261216-033604-99b0",
+    "candidate": "fit-20261216-033605-6d08",
     "candidate_letter": "B",
     "candidate_position": 1,
+    "compared_candidates": 1,
+    "pair": "A reference fit-20261216-033604-99b0 vs B candidate fit-20261216-033605-6d08 (1 of 1)",
     "candidates": [
      {
-      "attempt": "fit-20261216-020308-5160",
+      "attempt": "fit-20261216-033604-99b0",
       "letter": "A",
       "standing": "compared"
      },
      {
-      "attempt": "fit-20261216-020309-3080",
+      "attempt": "fit-20261216-033605-6d08",
       "letter": "B",
       "standing": "compared"
      }
     ],
-    "compared_candidates": 1,
-    "comparison_id": "cmp:be6e896eaea38610f031983550a5cda54fa28e26433c1fa83129a83af50d140e",
-    "decided": null,
-    "pair": "A reference fit-20261216-020308-5160 vs B candidate fit-20261216-020309-3080 (1 of 1)",
     "ranking": "commensurate",
+    "uncertainty": "commensurate",
+    "comparison_id": "cmp:97190ad2605ab3a9a21157e6db69341460b079d37a4f32de0a973e4a28821872",
     "recorded": null,
-    "reference": "fit-20261216-020308-5160",
-    "shown": true,
-    "uncertainty": "commensurate"
+    "decided": null
    },
    "draft": null,
-   "focus": "palette",
-   "full": false,
-   "help_shown": false,
-   "latest_error": null,
-   "marks": [
-    "fit-20261216-020308-5160",
-    "fit-20261216-020309-3080"
-   ],
-   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
-   "schema_version": "mantra.ui-diagnostic/v1alpha1",
-   "script": null,
-   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script",
-   "selection": {
-    "artifact": "fit-20261216-020309-3080",
-    "labels": false,
-    "log_y": false,
-    "monitor_held_record": null,
-    "plot_cursor": 0,
-    "replicate": null,
-    "residual": "cwres",
-    "runs_filter": "",
-    "strip_row": 0,
-    "subject": null,
-    "time_window": null
-   },
    "status": {
-    "kind": "ok",
-    "text": "compared fit-20261216-020309-3080 with fit-20261216-020308-5160: ranking commensurate, uncertainty commensurate"
+    "text": "compared fit-20261216-033605-6d08 with fit-20261216-033604-99b0: ranking commensurate, uncertainty commensurate",
+    "kind": "ok"
    },
-   "terminal": {
-    "color": "none",
-    "columns": 140,
-    "glyphs": true,
-    "rows": 45
-   },
-   "view": "compare: estimates",
-   "workspace_version": "0.1.0"
+   "latest_error": null,
+   "commands": [
+    {
+     "source": "palette",
+     "command": "select",
+     "argument": "1",
+     "ok": true,
+     "message": "selected 001 fit-20261216-033604-99b0 (project run, completed); nothing was run"
+    },
+    {
+     "source": "palette",
+     "command": "mark",
+     "argument": "",
+     "ok": true,
+     "message": "marked fit-20261216-033604-99b0 as A, the reference"
+    },
+    {
+     "source": "palette",
+     "command": "select",
+     "argument": "2",
+     "ok": true,
+     "message": "selected 002 fit-20261216-033605-6d08 (project run, partial); nothing was run"
+    },
+    {
+     "source": "palette",
+     "command": "mark",
+     "argument": "",
+     "ok": true,
+     "message": "marked fit-20261216-033605-6d08 as B, a candidate"
+    },
+    {
+     "source": "palette",
+     "command": "compare",
+     "argument": "",
+     "ok": true,
+     "message": "compared fit-20261216-033605-6d08 with fit-20261216-033604-99b0: ranking commensurate, uncertainty commensurate"
+    }
+   ],
+   "actions": 19,
+   "script": null,
+   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script"
   }
  },
  "context": {
@@ -457,15 +532,15 @@
   "unavailable": [],
   "runs": [
    {
-    "attempt_id": "fit-20261216-020308-5160",
-    "analysis_id": "an:50cbbe6505fdc10aebb1452600629492e405506fe9958d311d5d085a68be0a0b",
-    "fingerprint": "afp1:9f327d11fda16f21efd56e1ededb2529181fcf88f89503a6d853bae2ff50eaa8",
+    "attempt_id": "fit-20261216-033604-99b0",
+    "analysis_id": "an:57d66ff59f51c1e66a76b485ed7ca26caa600be6080d794c637b8491836d85cf",
+    "fingerprint": "afp1:799c1fff0eeaa6dc55d9f135360b2676dc3a1fb3f6f31def32ebb721db68ce1f",
     "command": "fit",
-    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
-    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "revision_id": "rev:ff2a26e3bba19bbdf67a2fcd7ed6f16147bb05a32253d6181edb84d3da0ed822",
+    "view_id": "view:dbe5c93077e78bc8632b2d73d4748c084bc3a7cbcbb808792b81807ba3ddf0d5",
     "execution_state": "completed",
     "scientific_status": "success",
-    "run_id": "run-fit-20261216-020308-5160",
+    "run_id": "run-fit-20261216-033604-99b0",
     "result": {
      "objective_name": "LaplaceContinuous",
      "objective": -32.98432451841072,
@@ -476,18 +551,18 @@
     "failures_count": 0
    },
    {
-    "attempt_id": "fit-20261216-020309-3080",
-    "analysis_id": "an:fc09ebb7cd22891d7e90079c9c214341e9402f8f8ac5205d117ddfcb891a7bb6",
-    "fingerprint": "afp1:074d08c51b0ad10a6c5827360fc2c4beff4ca7d4c5cd8aa6628196bf1c706b41",
+    "attempt_id": "fit-20261216-033605-6d08",
+    "analysis_id": "an:05a3f11c4519291a439d0b4b6d866d7236ad8af64f263cef146447096392eb3d",
+    "fingerprint": "afp1:456c8ef73cab0c429eb0464e354d7b20b23a61655e086dd223ce9bd62fb39922",
     "command": "fit",
-    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
-    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "revision_id": "rev:ff2a26e3bba19bbdf67a2fcd7ed6f16147bb05a32253d6181edb84d3da0ed822",
+    "view_id": "view:dbe5c93077e78bc8632b2d73d4748c084bc3a7cbcbb808792b81807ba3ddf0d5",
     "attempt_names": [
      "selected"
     ],
     "execution_state": "completed",
     "scientific_status": "partial",
-    "run_id": "run-fit-20261216-020309-3080",
+    "run_id": "run-fit-20261216-033605-6d08",
     "result": {
      "objective_name": "LaplaceContinuous",
      "objective": -28.93464088645177,
@@ -498,35 +573,35 @@
     "failures_count": 0
    },
    {
-    "attempt_id": "fit-20261216-020309-5910",
-    "analysis_id": "an:e5804c6012708e6ec88ab7d50be6bd4b912e4af593e40374b9e48ba31dd23a2f",
-    "fingerprint": "afp1:b2ebde39d40fa6ad932761ed16f92b178f306125f6c3c00463577d908cf20a30",
+    "attempt_id": "fit-20261216-033606-8b90",
+    "analysis_id": "an:40681d6dd1ee921ae0b375a1d1cc464b1f409b0cd7c3dd43fc35646874b3bf85",
+    "fingerprint": "afp1:c1c444215217b554924d8efaa7b034f183fe7af2d8b3ad5a9be81e8cfb24c4a0",
     "command": "fit",
-    "revision_id": "rev:52b457e3ef907ecdbe300d1da76b507c6ba1bf15092ce77de826a826ed452168",
-    "view_id": "view:82cf211fbcc8578decb92bfb23b87a4218d37e43e7439c0b546d2a646c3940db",
+    "revision_id": "rev:ff2a26e3bba19bbdf67a2fcd7ed6f16147bb05a32253d6181edb84d3da0ed822",
+    "view_id": "view:dbe5c93077e78bc8632b2d73d4748c084bc3a7cbcbb808792b81807ba3ddf0d5",
     "execution_state": "failed",
     "result_note": "no result was recorded",
     "warnings_count": 0,
     "failures_count": 0
    },
    {
-    "attempt_id": "import-20261216-020310-4938",
-    "analysis_id": "an:b74336284c0e1836599447f3ff005cf96defc1b72f182ce2206d0713547d7cfe",
-    "fingerprint": "afp1:2a32f0e5d5380ad058ea5be21f2feb61a78ee6408fe4f4af93e68d4bab8911a6",
+    "attempt_id": "import-20261216-033606-d4f0",
+    "analysis_id": "an:01076141cc27bf984752c06e6f0d4ab3f7ccde662750c5741290578bad386437",
+    "fingerprint": "afp1:d0fc5e6fb54e05a768f549aab03e4e4fa0e0819d0223131a846e967f5927930a",
     "command": "fit-pipeline",
-    "revision_id": "rev:c5e6bb177411919b088dd5d957813537e33637af65170036b1a4c15e26a61677",
-    "view_id": "view:3073846b408ccc7571104ddf9be49ff61482fafe3b17f8556a3d82c7c18d941f",
+    "revision_id": "rev:aee871e11231f5b42ac3c3ec53a6364ceb46dc5e29de9d5a453ae4bbdfbf4914",
+    "view_id": "view:47c1e906d8b96cc8cabac282a701f4546a5a1fd2154f09bbb4d0e3d1a4999324",
     "execution_state": "partial",
     "scientific_status": "partial",
-    "run_id": "run-run-20261216020310-9729",
+    "run_id": "run-run-20261216033606-c202",
     "warnings_count": 1,
     "failures_count": 1
    }
   ],
   "results": {
-   "fit-20261216-020309-3080": {
-    "analysis_id": "an:fc09ebb7cd22891d7e90079c9c214341e9402f8f8ac5205d117ddfcb891a7bb6",
-    "attempt_id": "fit-20261216-020309-3080",
+   "fit-20261216-033605-6d08": {
+    "analysis_id": "an:05a3f11c4519291a439d0b4b6d866d7236ad8af64f263cef146447096392eb3d",
+    "attempt_id": "fit-20261216-033605-6d08",
     "environment": {
      "arch": "aarch64",
      "cli_args": {
@@ -536,29 +611,29 @@
      "rustc_version": "rustc 1.98.0"
     },
     "execution": {
-     "ended_at": "2026-12-16T02:03:09Z",
+     "ended_at": "2026-12-16T03:36:05Z",
      "exit": {
       "code": 0,
       "kind": "exited"
      },
-     "started_at": "2026-12-16T02:03:09Z",
+     "started_at": "2026-12-16T03:36:05Z",
      "state": "completed"
     },
     "failures_count": 0,
-    "fingerprint": "afp1:074d08c51b0ad10a6c5827360fc2c4beff4ca7d4c5cd8aa6628196bf1c706b41",
+    "fingerprint": "afp1:456c8ef73cab0c429eb0464e354d7b20b23a61655e086dd223ce9bd62fb39922",
     "job": {
-     "job_id": "fit-20261216-020309-3080",
+     "job_id": "fit-20261216-033605-6d08",
      "jobs_root": "project"
     },
-    "run_id": "run-fit-20261216-020309-3080",
+    "run_id": "run-fit-20261216-033605-6d08",
     "runtime": {},
     "schema_version": "mantra.attempt/v1alpha1",
     "scientific_status": "partial",
     "warnings_count": 1
    },
-   "fit-20261216-020308-5160": {
-    "analysis_id": "an:50cbbe6505fdc10aebb1452600629492e405506fe9958d311d5d085a68be0a0b",
-    "attempt_id": "fit-20261216-020308-5160",
+   "fit-20261216-033604-99b0": {
+    "analysis_id": "an:57d66ff59f51c1e66a76b485ed7ca26caa600be6080d794c637b8491836d85cf",
+    "attempt_id": "fit-20261216-033604-99b0",
     "environment": {
      "arch": "aarch64",
      "cli_args": {
@@ -568,29 +643,29 @@
      "rustc_version": "rustc 1.98.0"
     },
     "execution": {
-     "ended_at": "2026-12-16T02:03:08Z",
+     "ended_at": "2026-12-16T03:36:05Z",
      "exit": {
       "code": 0,
       "kind": "exited"
      },
-     "started_at": "2026-12-16T02:03:08Z",
+     "started_at": "2026-12-16T03:36:04Z",
      "state": "completed"
     },
     "failures_count": 0,
-    "fingerprint": "afp1:9f327d11fda16f21efd56e1ededb2529181fcf88f89503a6d853bae2ff50eaa8",
+    "fingerprint": "afp1:799c1fff0eeaa6dc55d9f135360b2676dc3a1fb3f6f31def32ebb721db68ce1f",
     "job": {
-     "job_id": "fit-20261216-020308-5160",
+     "job_id": "fit-20261216-033604-99b0",
      "jobs_root": "project"
     },
-    "run_id": "run-fit-20261216-020308-5160",
+    "run_id": "run-fit-20261216-033604-99b0",
     "runtime": {},
     "schema_version": "mantra.attempt/v1alpha1",
     "scientific_status": "success",
     "warnings_count": 0
    },
-   "import-20261216-020310-4938": {
-    "analysis_id": "an:b74336284c0e1836599447f3ff005cf96defc1b72f182ce2206d0713547d7cfe",
-    "attempt_id": "import-20261216-020310-4938",
+   "import-20261216-033606-d4f0": {
+    "analysis_id": "an:01076141cc27bf984752c06e6f0d4ab3f7ccde662750c5741290578bad386437",
+    "attempt_id": "import-20261216-033606-d4f0",
     "environment": {
      "arch": "aarch64",
      "cli_args": {
@@ -600,13 +675,13 @@
      "rustc_version": "rustc 1.98.0"
     },
     "execution": {
-     "ended_at": "2026-12-16T02:03:10Z",
-     "started_at": "2026-12-16T02:03:10Z",
+     "ended_at": "2026-12-16T03:36:06Z",
+     "started_at": "2026-12-16T03:36:06Z",
      "state": "partial"
     },
     "failures_count": 1,
-    "fingerprint": "afp1:2a32f0e5d5380ad058ea5be21f2feb61a78ee6408fe4f4af93e68d4bab8911a6",
-    "run_id": "run-run-20261216020310-9729",
+    "fingerprint": "afp1:d0fc5e6fb54e05a768f549aab03e4e4fa0e0819d0223131a846e967f5927930a",
+    "run_id": "run-run-20261216033606-c202",
     "runtime": {},
     "schema_version": "mantra.attempt/v1alpha1",
     "scientific_status": "partial",

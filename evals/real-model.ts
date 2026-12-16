@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { hubRoot } from "@mantra/contract";
 import { AGENTS, AnthropicProvider, answerRequest, ClaudeCliProvider, type Provider, type ProviderCall, type Recorded } from "mantra-agents";
 import { orchestrate } from "mantra-agent-orchestrator";
-import { CASES, fixture, fixtureTools } from "./cases.ts";
+import { CASES, fixture, fixtureTools, posed } from "./cases.ts";
 import { grade } from "./graders.ts";
 
 const argv = process.argv.slice(2);
@@ -52,9 +52,9 @@ const results = [];
 const only = option("--case");
 for (const c of CASES.filter((x) => !only || x.name.includes(only))) {
   const f = fixture(c.fixture);
-  const request = c.question ? { ...f.request, question: c.question } : f.request;
+  const request = posed(c, f);
   const single = make();
-  const run = await answerRequest(c.spec, request, { provider: single, tools: fixtureTools(f.context), budgetMs: 120_000 });
+  const run = await answerRequest(c.spec, request, { provider: single, tools: fixtureTools(f.context), reference: f.context?.reference, budgetMs: 120_000 });
   const entry: Record<string, unknown> = {
     case: c.name,
     agent: c.spec.name,
@@ -78,6 +78,7 @@ for (const c of CASES.filter((x) => !only || x.name.includes(only))) {
         return r;
       },
       tools: fixtureTools(f.context),
+      reference: f.context?.reference,
       budgetMs: 125_000,
     });
     entry.orchestrated = {

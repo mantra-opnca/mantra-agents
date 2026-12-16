@@ -50,7 +50,7 @@ describe("whatever fails, the agent answers with a valid response that says so",
 
   test("an unknown request version is refused by name and no model is called", async () => {
     const provider = new RecordingProvider({ answer: { message: "x", proposals: [] } });
-    const run = await runAgent(navigator, JSON.stringify({ ...request, schema_version: "mantra.ui-agent-request/v1alpha2" }), { provider });
+    const run = await runAgent(navigator, JSON.stringify({ ...request, schema_version: "mantra.ui-agent-request/v1alpha1" }), { provider });
     expect(run.outcome).toBe("request_refused");
     expect(run.response.message).toContain("mantra.ui-agent-request/v1alpha2");
     expect(isValidResponse(run.response)).toBe(true);
@@ -177,8 +177,9 @@ describe("the Claude Code CLI provider", () => {
     const { plainSchema } = await import("../src/providers/claude-cli.ts");
     const { RESPONSE_JSON_SCHEMA } = await import("@mantra/contract");
     const plain = plainSchema(RESPONSE_JSON_SCHEMA) as Record<string, unknown>;
-    expect(Object.keys(RESPONSE_JSON_SCHEMA).some((k) => k.startsWith("$"))).toBe(true);
-    expect(Object.keys(plain).some((k) => k.startsWith("$"))).toBe(false);
-    expect(plain.required).toEqual(["message"]);
+    expect("$schema" in RESPONSE_JSON_SCHEMA && "$id" in RESPONSE_JSON_SCHEMA).toBe(true);
+    expect("$schema" in plain || "$id" in plain).toBe(false);
+    // A reference inside the schema still resolves.
+    expect(plain.$defs).toBeDefined();
   });
 });

@@ -9,7 +9,7 @@ MANTRA's commands.
 | `packages/mcp` (`mantra-mcp`) | An MCP server over stdio: MANTRA's project, job and result contracts as tools and resources. MANTRA is the server. | mantra#311 |
 | `packages/agents` (`mantra-agents`) | The agents behind `mantra ui --agent`: one executable per specialist. MANTRA is the client. | mantra#335 |
 | `packages/orchestrator` (`mantra-agent`) | One executable that routes a question to specialists and merges their answers. | mantra#335 |
-| `packages/contract` | What they share: the pinned-`mantra` runner, the version check, redaction, and the `mantra.ui-agent-request/v1alpha1` contract. | |
+| `packages/contract` | What they share: the pinned-`mantra` runner, the version check, redaction, and the `mantra.ui-agent-request/v1alpha2` contract. | |
 | `evals` | Captured requests, deterministic graders, end-to-end sessions through `mantra-ui`, on-demand real-model runs. | |
 
 Each package has its own version. See `docs/version-matrix.md` for which work together.

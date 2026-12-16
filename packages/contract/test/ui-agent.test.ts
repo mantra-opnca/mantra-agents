@@ -17,7 +17,7 @@ import {
 const FIXTURES = join(hubRoot(), "evals", "fixtures", "requests");
 const captured = readdirSync(FIXTURES).filter((f) => f.endsWith(".json"));
 
-describe("the provisional schemas against what the pinned workspace sends", () => {
+describe("MANTRA's published schemas against what the pinned workspace sends", () => {
   test("there are captured requests to hold them to", () => {
     expect(captured.length).toBeGreaterThanOrEqual(6);
   });
@@ -26,7 +26,9 @@ describe("the provisional schemas against what the pinned workspace sends", () =
       const { request } = JSON.parse(readFileSync(join(FIXTURES, file), "utf8"));
       const parsed = parseRequest(JSON.stringify(request));
       expect(parsed).toMatchObject({ ok: true });
-      expect(request.rules).toHaveLength(6);
+      expect(request.rules.length).toBeGreaterThanOrEqual(8);
+      expect(request.session_id).toMatch(/^[0-9a-f]{16}$/);
+      expect(Array.isArray(request.history) && Array.isArray(request.reported)).toBe(true);
       expect(request.screen.schema_version).toBe("mantra.ui-diagnostic/v1alpha1");
     });
   }
@@ -36,9 +38,11 @@ const request = JSON.parse(readFileSync(join(FIXTURES, "model-events.json"), "ut
 
 describe("a request this module was not taught is refused by name", () => {
   test("another version", () => {
-    const parsed = parseRequest(JSON.stringify({ ...request, schema_version: "mantra.ui-agent-request/v1alpha2" }));
-    expect(parsed).toMatchObject({ ok: false, reason: "unknown_version" });
-    expect(!parsed.ok && parsed.detail).toContain("v1alpha2");
+    for (const version of ["mantra.ui-agent-request/v1alpha1", "mantra.ui-agent-request/v1alpha3"]) {
+      const parsed = parseRequest(JSON.stringify({ ...request, schema_version: version }));
+      expect(parsed).toMatchObject({ ok: false, reason: "unknown_version" });
+      expect(!parsed.ok && parsed.detail).toContain(version);
+    }
   });
   test("not JSON, not an object, a missing field", () => {
     expect(parseRequest("hello")).toMatchObject({ ok: false, reason: "not_json" });
@@ -87,5 +91,33 @@ describe("proposals", () => {
   });
   test("the request's own schema id is the one this module reads", () => {
     expect(request.schema_version).toBe(AGENT_REQUEST_SCHEMA);
+  });
+});
+
+describe("the schemas are MANTRA's own", () => {
+  const names = ["ui-agent-request", "ui-agent-response", "ui-diagnostic"];
+  const published = process.env.MANTRA_SCHEMAS;
+  test.skipIf(!published)("each copy here is byte for byte the one MANTRA publishes (MANTRA_SCHEMAS)", () => {
+    for (const name of names) {
+      const here = readFileSync(join(hubRoot(), "packages", "contract", "schemas", `${name}.schema.json`), "utf8");
+      expect(here).toBe(readFileSync(join(published!, `${name}.schema.json`), "utf8"));
+    }
+  });
+  test("an answer in the form a model is asked for is a published response", async () => {
+    const { MODEL_ANSWER_SCHEMA } = await import("../src/index.ts");
+    const Ajv2020 = (await import("ajv/dist/2020")).default;
+    const asked = new Ajv2020({ strict: true }).compile(MODEL_ANSWER_SCHEMA);
+    const answers = [
+      { message: "x", proposals: [] },
+      { message: "x", proposals: [{ command: "details", argument: "", rationale: "why" }] },
+    ];
+    for (const answer of answers) {
+      expect(asked(answer)).toBe(true);
+      expect(isValidResponse(answer)).toBe(true);
+    }
+    // Stricter than the published form, never looser.
+    expect(asked({ message: "x" })).toBe(false);
+    expect(asked({ message: "x", proposals: [{ command: "details" }] })).toBe(false);
+    expect(asked({ message: "x", proposals: [], extra: 1 })).toBe(false);
   });
 });

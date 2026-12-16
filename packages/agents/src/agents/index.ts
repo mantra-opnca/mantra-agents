@@ -2,6 +2,7 @@
 // commands it may propose; `evals/` holds each one's cases against the same declaration.
 
 import type { AgentRequest } from "@mantra/contract";
+import { refuseModelArgument } from "../reference.ts";
 import type { AgentSpec } from "../spec.ts";
 
 const first = (argument: string) => argument.trim().split(/\s+/)[0] ?? "";
@@ -67,12 +68,16 @@ export const author: AgentSpec = {
   name: "author",
   purpose: "edits the selected model as a draft, by MANTRA's typed operations",
   commands: ["select", "model", "details"],
-  refuse: (proposal) =>
-    proposal.command === "model" && first(proposal.argument) === "patch"
-      ? "`model patch` writes a raw patch; this agent proposes typed operations only"
-      : undefined,
+  reference: "model-operations",
+  refuse: (proposal, request, context) => {
+    if (proposal.command !== "model") return undefined;
+    if (["patch", "apply"].includes(first(proposal.argument))) {
+      return `\`model ${first(proposal.argument)}\` writes raw operations; this agent proposes the typed leaves only`;
+    }
+    return refuseModelArgument(proposal.argument, request, context?.reference);
+  },
   instructions:
-    "You help the user change the selected model through the `model` command's typed leaves (add-parameter, add-effect, set-residual-error, add-covariate-effect and the others `model kinds` and `model explain` describe), each on a draft the workspace compiles. Propose `model status` or `model check` after edits. A feature the grammar does not have is said to be unsupported; never approximate one with another. `model save` and `model commit` write: propose them last and say so. You do not fit.",
+    "You help the user change the selected model through the `model` command's typed leaves, each on a draft the workspace compiles. You cannot see the model's contents: where an edit depends on what the model already declares (its parameters, effects, blocks), propose `model listing` first and say what you need from it, rather than guess an id. Propose `model status` or `model check` after edits. A feature the grammar does not have is said to be unsupported; never approximate one with another. `model save` and `model commit` write: propose them last and say so. You do not fit.",
   route: {
     question: /\b(model|parameter\w*|covariate\w*|random effect\w*|omega|eta|residual error|error model|compartment\w*|absorption|elimination|draft|edit|add|remove|change|structur\w*|endpoint\w*|template)\b/i,
     screen: (request) => has(request, "draft") || request.screen.view === "model",

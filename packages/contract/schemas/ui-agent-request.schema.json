@@ -1,0 +1,828 @@
+{
+  "$defs": {
+    "UiArtifact": {
+      "additionalProperties": false,
+      "description": "One opened artifact.",
+      "properties": {
+        "attempt": {
+          "description": "The project attempt it is, where it is one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiArtifactIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digests that identify it, where it has them."
+        },
+        "index": {
+          "description": "Its 1-based position in the list.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "description": "What it is (`bundle`, `project run`, `model + events`, ...).",
+          "type": "string"
+        },
+        "name": {
+          "description": "Its short name: a file name, a bundle id or an attempt id.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Its path (full form only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "status": {
+          "description": "The status its own record states (`completed`, `partial`, `failed`, ...), never a verdict\nthe workspace forms.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "kind",
+        "name",
+        "status",
+        "selected"
+      ],
+      "type": "object"
+    },
+    "UiArtifactIdentity": {
+      "additionalProperties": false,
+      "description": "The digests that identify an artifact; each field is present where the artifact has it.",
+      "properties": {
+        "bundle_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "description": "The command that wrote a bundle.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compiles": {
+          "description": "A model file compiles.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "model_semantic_hash": {
+          "description": "Present (possibly null) for a bundle and a model; null where the model has no hash.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why a file could not be opened.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "semantic_event_fingerprint": {
+          "description": "Present (possibly null) for a data binding.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_hash": {
+          "description": "A data binding's source digest.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "description": "A bundle's hash verification held.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "UiCommandOffer": {
+      "additionalProperties": false,
+      "description": "One workspace command, offered to an agent.",
+      "properties": {
+        "argument": {
+          "description": "The argument's form, where it takes one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "unavailable_because": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "available"
+      ],
+      "type": "object"
+    },
+    "UiCommandRecord": {
+      "additionalProperties": false,
+      "description": "One command of the session's journal.",
+      "properties": {
+        "argument": {
+          "description": "Its argument, redacted unless the record is full.",
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "message": {
+          "description": "How it ended, redacted unless the record is full.",
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "source": {
+          "description": "Who ran it: `palette`, `key`, `agent`, ...",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "command",
+        "argument",
+        "ok",
+        "message"
+      ],
+      "type": "object"
+    },
+    "UiComparison": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate": {
+          "description": "The candidate attempt shown against it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_letter": {
+          "type": "string"
+        },
+        "candidate_position": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/UiComparisonCandidate"
+          },
+          "type": "array"
+        },
+        "compared_candidates": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "comparison_id": {
+          "type": "string"
+        },
+        "decided": {
+          "description": "The decision `decide` recorded over it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pair": {
+          "description": "The pair in words.",
+          "type": "string"
+        },
+        "ranking": {
+          "description": "The comparison's ranking verdict, in its own words.",
+          "type": "string"
+        },
+        "recorded": {
+          "description": "The comparison id `compare save` recorded.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reference": {
+          "description": "The reference attempt.",
+          "type": "string"
+        },
+        "shown": {
+          "description": "The comparison view is on screen.",
+          "type": "boolean"
+        },
+        "uncertainty": {
+          "description": "The comparison's uncertainty verdict, in its own words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shown",
+        "reference",
+        "candidate_letter",
+        "candidate_position",
+        "compared_candidates",
+        "pair",
+        "candidates",
+        "ranking",
+        "uncertainty",
+        "comparison_id"
+      ],
+      "type": "object"
+    },
+    "UiComparisonCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "type": "string"
+        },
+        "letter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "standing": {
+          "description": "Its standing in the comparison (eligible, failed, indeterminate, ...).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attempt",
+        "standing"
+      ],
+      "type": "object"
+    },
+    "UiDiagnostic": {
+      "additionalProperties": false,
+      "description": "The workspace's state by identity, as `report` writes it and an agent's request carries it.\nBy default it holds no directory, no subject id and no typed text (`full: false`).",
+      "properties": {
+        "actions": {
+          "description": "How many actions the session took.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "artifacts": {
+          "description": "Every opened artifact, in the list's order.",
+          "items": {
+            "$ref": "#/$defs/UiArtifact"
+          },
+          "type": "array"
+        },
+        "commands": {
+          "description": "Every command run in the session, in order, with how each ended.",
+          "items": {
+            "$ref": "#/$defs/UiCommandRecord"
+          },
+          "type": "array"
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiComparison"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The comparison workspace's state, where a comparison is open."
+        },
+        "draft": {
+          "description": "The model draft, in words, where one is open.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focus": {
+          "description": "The focused panel.",
+          "type": "string"
+        },
+        "full": {
+          "description": "`report --full`: paths, subject ids and typed text are included.",
+          "type": "boolean"
+        },
+        "help_shown": {
+          "type": "boolean"
+        },
+        "latest_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiCommandRecord"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The latest command that was refused or failed."
+        },
+        "marks": {
+          "description": "The attempts marked for a comparison.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "redaction": {
+          "description": "What was withheld, in words.",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "mantra.ui-diagnostic/v1alpha1"
+        },
+        "script": {
+          "description": "The actions as a `--script` (full form only).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "script_note": {
+          "description": "Why `script` is absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selection": {
+          "$ref": "#/$defs/UiSelection"
+        },
+        "status": {
+          "$ref": "#/$defs/UiStatusLine"
+        },
+        "terminal": {
+          "$ref": "#/$defs/UiTerminal"
+        },
+        "view": {
+          "description": "The main panel's view.",
+          "type": "string"
+        },
+        "workspace_version": {
+          "description": "The `mantra-ui` version that wrote the record.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "workspace_version",
+        "full",
+        "redaction",
+        "terminal",
+        "focus",
+        "view",
+        "help_shown",
+        "artifacts",
+        "selection",
+        "marks",
+        "status",
+        "commands",
+        "actions"
+      ],
+      "title": "mantra ui diagnostic record",
+      "type": "object"
+    },
+    "UiExchangeSummary": {
+      "additionalProperties": false,
+      "description": "An earlier question and the agent's answer, as the workspace kept it.",
+      "properties": {
+        "agent": {
+          "description": "The agent that answered: its program's file name.",
+          "type": "string"
+        },
+        "message": {
+          "description": "The answer's message, cut at [`HISTORY_TEXT_LIMIT`] characters.",
+          "type": "string"
+        },
+        "proposals": {
+          "items": {
+            "$ref": "#/$defs/UiProposalOutcome"
+          },
+          "type": "array"
+        },
+        "question": {
+          "description": "The question, cut at [`HISTORY_TEXT_LIMIT`] characters.",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "Either text was cut.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agent",
+        "question",
+        "message",
+        "truncated",
+        "proposals"
+      ],
+      "type": "object"
+    },
+    "UiProposalOutcome": {
+      "additionalProperties": false,
+      "description": "A proposal of an earlier answer and what became of it.",
+      "properties": {
+        "argument": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string"
+        },
+        "ok": {
+          "description": "For an accepted proposal, whether the command succeeded.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "`pending`, `accepted`, `rejected` or `refused`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command",
+        "argument",
+        "status"
+      ],
+      "type": "object"
+    },
+    "UiReportedFit": {
+      "additionalProperties": false,
+      "description": "A fit result's own statements. `converged` is the fit's flag; a `completed` run is not\nthereby converged.",
+      "properties": {
+        "conditional_hessian_audit": {
+          "description": "The conditional-Hessian audit's message, where it flagged or could not audit a block.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "converged": {
+          "description": "The fit's own convergence flag.",
+          "type": "boolean"
+        },
+        "failed_subjects": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "objective": {
+          "description": "The declared objective, by its exact name.",
+          "type": "string"
+        },
+        "optimizer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stopped_at_noise_floor": {
+          "description": "Whether it stopped at the objective's noise floor, where it says.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "total_subjects": {
+          "description": "Subjects in the population evaluation, and how many failed.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "uncertainty_unavailable": {
+          "description": "The named error the uncertainty step ended in, where it did.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "objective",
+        "converged"
+      ],
+      "type": "object"
+    },
+    "UiReportedStatus": {
+      "additionalProperties": false,
+      "description": "What one opened artifact's records report about its run.",
+      "properties": {
+        "artifact": {
+          "description": "The artifact's 1-based position in `screen.artifacts`.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiReportedFit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The fit result's report, where the artifact holds one."
+        },
+        "status": {
+          "description": "The status its own record states, as `screen.artifacts` gives it.",
+          "type": "string"
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UiReportedUncertainty"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The parameter uncertainty report's qualification, where the artifact holds one."
+        }
+      },
+      "required": [
+        "artifact",
+        "status"
+      ],
+      "type": "object"
+    },
+    "UiReportedUncertainty": {
+      "additionalProperties": false,
+      "description": "A parameter uncertainty report's own qualification.",
+      "properties": {
+        "metric_outcome": {
+          "description": "The metric's outcome, in the report's words.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualified": {
+          "description": "Whether the report qualifies its intervals: only a full-rank metric is qualified.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "UiSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "description": "The selected artifact's name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "labels": {
+          "description": "Display labels are on.",
+          "type": "boolean"
+        },
+        "log_y": {
+          "type": "boolean"
+        },
+        "monitor_held_record": {
+          "description": "The monitor's held record, where one is held.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "plot_cursor": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "replicate": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "residual": {
+          "description": "The residual the plots show.",
+          "type": "string"
+        },
+        "runs_filter": {
+          "description": "The runs list's filter text, redacted unless the record is full.",
+          "type": "string"
+        },
+        "strip_row": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "subject": {
+          "description": "The selected subject: `<subject>` unless the record is full.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "time_window": {
+          "description": "The plot's time window, `[from, to]`.",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "runs_filter",
+        "strip_row",
+        "plot_cursor",
+        "residual",
+        "log_y",
+        "labels"
+      ],
+      "type": "object"
+    },
+    "UiStatusLine": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "`ok`, `fail`, `info`, ...",
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "UiTerminal": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "description": "The colour depth in use.",
+          "type": "string"
+        },
+        "columns": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "glyphs": {
+          "description": "Whether Unicode glyphs are drawn.",
+          "type": "boolean"
+        },
+        "rows": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "color",
+        "glyphs"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "mantra.ui-agent-request/v1alpha2",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What a configured agent is sent, once per question, on its standard input.",
+  "properties": {
+    "commands": {
+      "description": "Every workspace command an agent may propose, with whether it can run now.",
+      "items": {
+        "$ref": "#/$defs/UiCommandOffer"
+      },
+      "type": "array"
+    },
+    "history": {
+      "description": "Earlier questions of this session and what became of the answers, oldest first, at most\n[`HISTORY_LIMIT`] of them.",
+      "items": {
+        "$ref": "#/$defs/UiExchangeSummary"
+      },
+      "type": "array"
+    },
+    "history_dropped": {
+      "description": "How many earlier exchanges are older than `history` and left out.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "question": {
+      "type": "string"
+    },
+    "reported": {
+      "description": "What each opened artifact's own records report about its run, read from those records and\nnever derived: a fit's declared objective and convergence flag, its failed subjects, its\nconditional-Hessian audit and its uncertainty's qualification.",
+      "items": {
+        "$ref": "#/$defs/UiReportedStatus"
+      },
+      "type": "array"
+    },
+    "rules": {
+      "description": "The rules the agent answers by.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "mantra.ui-agent-request/v1alpha2"
+    },
+    "screen": {
+      "$ref": "#/$defs/UiDiagnostic",
+      "description": "The screen's diagnostic record, redacted."
+    },
+    "session_id": {
+      "description": "The workspace session's id: the same for every question of one `mantra-ui` run, so an\nagent may key what it keeps between questions. It carries nothing about the user.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "session_id",
+    "question",
+    "rules",
+    "commands",
+    "history",
+    "history_dropped",
+    "reported",
+    "screen"
+  ],
+  "title": "MANTRA ui agent request",
+  "type": "object"
+}

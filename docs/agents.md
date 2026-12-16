@@ -1,7 +1,7 @@
 # The agents
 
 An agent is an executable `mantra ui --agent` starts once per question. It reads one
-`mantra.ui-agent-request/v1alpha1` on stdin and writes one `mantra.ui-agent-response/v1alpha1` on
+`mantra.ui-agent-request/v1alpha2` on stdin and writes one `mantra.ui-agent-response/v1alpha1` on
 stdout. The contract is MANTRA's (`docs/tui.md`, "An optional agent"); nothing here extends it.
 
 ## What every agent holds to
@@ -106,6 +106,21 @@ was withheld. So rule-based routing stays, and the evidence gives no reason to a
 best-matching specialist. The graders test rules, not how useful an answer is, so this is evidence
 about cost and rule-keeping, not a ranking of answer quality.
 
+## What an agent is given
+
+- **The request** (`v1alpha2`): the redacted screen, the commands, `reported` (each opened
+  artifact's own fit record: its objective, its `converged` flag, failed subjects, the
+  conditional-Hessian audit, its uncertainty's qualification) and `history` (this session's earlier
+  exchanges and what became of each proposal). Convergence is read from `reported` first, so an
+  agent can say whether a bundle's fit converged with no project named. A `v1alpha1` request is
+  refused by name.
+- **Project reads**, only with `--project DIR`: the run table and up to four on-screen attempts.
+- **A syntax reference**, for `author` only: the operations of `mantra model` with their usage and
+  options, read from the executable's `--help`. It holds nothing of the user's.
+
+The model is asked for an answer in a stricter form than the published response (every field
+required, no reference to resolve); a test holds that form inside MANTRA's schema.
+
 ## Evals
 
 - `evals/fixtures/requests/`: requests the pinned `mantra-ui` sent, captured headless
@@ -117,17 +132,23 @@ about cost and rule-keeping, not a ranking of answer quality.
   model fails the grader that targets it: `completed` reported as converged, an unconverged run
   called converged because another converged, `decide` proposed while unavailable, a command
   outside the declared set, a leaked path.
-- `evals/headless.test.ts`: each executable behind the real `mantra-ui`, off-screen.
+- `evals/headless.test.ts`: each executable behind the real `mantra-ui`, off-screen. A script waits
+  for the agent (`wait-agent`), accepts a proposal as a user would, and asks again: an accepted
+  plot runs, an accepted `model` edit compiles in the draft, a refused edit is shown as refused, and
+  the next request's `history` says which.
 - `evals/real-model.ts`: the same cases against a real model, on demand, with the call count said
   first. Reports are under `evals/reports/`, stamped with the provider, model and commit. A run in
   which no case is answered exits 1: it is not evidence about the agents.
 
 ## Known limits
 
-- The headless script of `mantra-ui` cannot wait for an agent, so accepting a proposal is not
-  driven from here; MANTRA's `crates/mantra-tui/tests/agent.rs` covers accept, reject and refuse.
-- The request carries no convergence or scientific status for a bundle opened outside a project.
-  An agent then reports the bundle status and points at the details pane.
+- An agent cannot see a model's contents: the screen record holds no listing, and the agent is
+  given no path. The `author` agent proposes `model listing` and asks, rather than guess an id.
+- The `author` agent checks an edit's operation name against `mantra model`'s own list and
+  `model explain`'s topics. It does not check the operation's arguments; MANTRA does, when the
+  proposal is accepted, and a refused edit is shown as refused with nothing written.
+- With no `mantra` executable to read (`--mantra`, `MANTRA_CLI`, `PATH`), the `author` agent has
+  no syntax reference, says so in its prompt, and its operation names go unchecked.
 - The claim guard reads sentences with patterns. It is strict on purpose: it withholds some true
   answers, and it is not a proof that an answer it passes is right. The first real-model run
   showed two phrasings of a true answer withheld (a sentence naming a converged and an unconverged

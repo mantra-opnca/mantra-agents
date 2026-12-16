@@ -3,9 +3,9 @@
 
 import { jsonObjectIn, ProviderError, type Provider, type ProviderCall } from "../provider.ts";
 
-/** The schema without `$schema` and `$id`: the CLI validates against its own dialect and resolves no reference. */
+/** The schema without `$schema` and `$id`, which the CLI rejects: it validates against its own dialect. */
 export function plainSchema(schema: object): object {
-  return Object.fromEntries(Object.entries(schema).filter(([key]) => !key.startsWith("$")));
+  return Object.fromEntries(Object.entries(schema).filter(([key]) => key !== "$schema" && key !== "$id"));
 }
 
 export interface ClaudeCliOptions {

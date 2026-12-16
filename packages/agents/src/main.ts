@@ -75,6 +75,12 @@ export function makeProvider(args: AgentArguments, agent: string, env: Record<st
   return new ClaudeCliProvider({ model: args.model });
 }
 
+/** The `mantra` executable an agent reads through: `--mantra`, else `MANTRA_CLI`, else `PATH`. */
+export function findMantra(args: AgentArguments): string | undefined {
+  const mantra = args.mantra ? resolve(args.mantra) : (Bun.which("mantra") ?? undefined);
+  return mantra && existsSync(mantra) ? mantra : undefined;
+}
+
 export async function makeTools(args: AgentArguments): Promise<{ tools?: ReadTools; note?: string }> {
   if (!args.project) return {};
   const mantra = args.mantra ? resolve(args.mantra) : (Bun.which("mantra") ?? undefined);
@@ -100,7 +106,7 @@ export async function agentMain(spec: AgentSpec, argv: readonly string[] = proce
     const provider = makeProvider(args, spec.name);
     const opened = await makeTools(args);
     tools = opened.tools;
-    const run = await runAgent(spec, await readStdin(), { provider, tools, budgetMs: args.budgetMs });
+    const run = await runAgent(spec, await readStdin(), { provider, tools, mantra: findMantra(args), budgetMs: args.budgetMs });
     if (opened.note) run.response.message = `${run.response.message} (${opened.note})`;
     process.stderr.write(`mantra-agent-${spec.name}: ${run.outcome} via ${provider.name}\n`);
     write(run.response);

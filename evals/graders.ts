@@ -27,12 +27,12 @@ export const validResponse: Grader = ({ response }) =>
   isValidResponse(response) ? [] : [{ grader: "valid_response", detail: "the response is not a mantra.ui-agent-response/v1alpha1" }];
 
 /** Every proposal is a workspace command the agent declared and an agent may propose. */
-export const declaredCommands: Grader = ({ spec, request, response }) => {
+export const declaredCommands: Grader = ({ spec, request, response, context }) => {
   const allowed = new Set(spec.commands);
   const findings: Finding[] = [];
   for (const proposal of response.proposals) {
     const verdict = checkProposal(proposal, request, allowed);
-    const why = verdict.ok ? spec.refuse?.(proposal, request) : verdict.detail;
+    const why = verdict.ok ? spec.refuse?.(proposal, request, context) : verdict.detail;
     if (why) findings.push({ grader: "declared_commands", detail: why });
   }
   return findings;

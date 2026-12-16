@@ -39,8 +39,7 @@ MANTRA; none is filed as an issue yet.
    checks that the job's request record exists first.
 6. **Attempt manifests hold absolute paths and the user and host names** (`environment.cli_args`,
    `agent.user`, hostname). The adapter withholds them; a portable record would not hold them.
-7. **`mantra-ui --headless --script` cannot wait for an agent's answer**, so a script cannot accept
-   a proposal. (mantra#335)
-8. **The agent request carries no convergence or scientific status** for the selected artifact,
-   only a bundle status in which `completed` covers a converged fit. Evidence for the `v1alpha2`
-   request fields that mantra#335 leaves as a decision gate.
+7. Closed at MANTRA `2f979571`: a `--script` action `wait-agent` holds a headless run until the
+   agent answers, so a script accepts a proposal. (mantra#335, mantra#430)
+8. Closed at MANTRA `2f979571`: the `v1alpha2` request's `reported` gives each artifact's own fit
+   record, its `converged` flag included. (mantra#335)

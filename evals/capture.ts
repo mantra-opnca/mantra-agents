@@ -11,7 +11,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { hubRoot, MantraRunner, parseRequest, pinnedMantra, pinnedMantraUi } from "@mantra/contract";
-import { CliReadTools, gatherContext } from "mantra-agents";
+import { CliReadTools, gatherContext, modelReference } from "mantra-agents";
 import { scenario } from "../packages/mcp/test/scenario.ts";
 
 const OUT = join(hubRoot(), "evals", "fixtures", "requests");
@@ -29,9 +29,9 @@ chmodSync(recorder, 0o755);
 const mantra = new MantraRunner({ executable: pinnedMantra(), timeoutMs: 120_000 });
 const version = (await mantra.run(["--version"])).stdout.trim();
 
-async function capture(name: string, opened: string[], steps: string[], question: string, project?: string, expectMarks?: string[]): Promise<void> {
+async function capture(name: string, opened: string[], steps: string[], question: string, project?: string, expectMarks?: string[], reference = false): Promise<void> {
   const requestPath = join(work, `${name}.json`);
-  const script = [...steps.flatMap((s) => ["palette", `type:${s}`, "enter"]), "palette", `type:@${question}`, "enter"].join(",");
+  const script = [...steps.flatMap((s) => ["palette", `type:${s}`, "enter"]), "palette", `type:@${question}`, "enter", "wait-agent:60"].join(",");
   const child = Bun.spawn([pinnedMantraUi(), "--headless", "140x45", "--agent", recorder, "--script", script, "--frames", "80", ...opened], {
     env: { ...process.env, REC_OUT: requestPath },
     stdout: "ignore",
@@ -47,6 +47,9 @@ async function capture(name: string, opened: string[], steps: string[], question
   if (project) {
     const tools = new CliReadTools({ mantra: pinnedMantra(), project });
     fixture.context = await gatherContext(parsed.request, tools);
+  } else if (reference) {
+    // What the author agent reads: `mantra model`'s operations, from the pinned executable's help.
+    fixture.context = { source: "none", unavailable: [], reference: await modelReference(pinnedMantra()) };
   }
   if (expectMarks && JSON.stringify(parsed.request.screen.marks) !== JSON.stringify(expectMarks)) {
     throw new Error(`${name}: the marks are ${JSON.stringify(parsed.request.screen.marks)}, not ${JSON.stringify(expectMarks)}`);
@@ -67,7 +70,7 @@ const s = await scenario();
 await capture("bundle-converged", [converged], [], "did this fit converge?");
 await capture("bundle-unconverged", [unconverged], [], "is this fit finished?");
 await capture("model-events", [MODEL, EVENTS], [], "fit this with a small iteration budget first");
-await capture("model-draft", [MODEL, EVENTS], ["model draft"], "add a random effect on Ka");
+await capture("model-draft", [MODEL, EVENTS], ["model draft"], "set CL's initial estimate to 5 and check the draft", undefined, undefined, true);
 await capture("project-runs", ["--project", s.project], [], "which of these runs can I trust?", s.project);
 await capture(
   "project-comparison",

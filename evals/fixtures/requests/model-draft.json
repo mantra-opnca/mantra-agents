@@ -1,7 +1,7 @@
 {
  "captured": {
   "mantra": "mantra 0.1.0",
-  "mantra_revision": "20d2a97e",
+  "mantra_revision": "2f979571",
   "steps": [
    "model draft"
   ],
@@ -11,15 +11,18 @@
   ]
  },
  "request": {
-  "schema_version": "mantra.ui-agent-request/v1alpha1",
-  "question": "add a random effect on Ka",
+  "schema_version": "mantra.ui-agent-request/v1alpha2",
+  "session_id": "bdfb6daca8b3ea49",
+  "question": "set CL's initial estimate to 5 and check the draft",
   "rules": [
    "Answer with one JSON object: {\"schema_version\": \"mantra.ui-agent-response/v1alpha1\", \"message\": TEXT, \"proposals\": [{\"command\": ID, \"argument\": TEXT, \"rationale\": TEXT}]}.",
    "A proposal is one workspace command from `commands`, by its id, with its argument as it would be typed after the id in the palette.",
    "Nothing runs until the user accepts a proposal; propose the smallest sequence that answers the question, in order.",
    "A command marked unavailable says why; propose what makes it available first, or say so in the message.",
    "MANTRA's objectives are named (LaplaceContinuous, ...); never call a fit NONMEM- or FOCEI-compatible, and never call an information matrix 'the FIM' without its definition.",
-   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them."
+   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them.",
+   "`reported` holds what each artifact's own records state; a `completed` run is not a converged fit, and a fit is converged only where its own `converged` flag says so.",
+   "`history` holds this session's earlier questions and what became of the proposals; an accepted proposal has already run."
   ],
   "commands": [
    {
@@ -275,65 +278,481 @@
     "available": true
    }
   ],
+  "history": [],
+  "history_dropped": 0,
+  "reported": [
+   {
+    "artifact": 1,
+    "status": "opened"
+   }
+  ],
   "screen": {
-   "actions": 7,
+   "schema_version": "mantra.ui-diagnostic/v1alpha1",
+   "workspace_version": "0.1.0",
+   "full": false,
+   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
+   "terminal": {
+    "columns": 140,
+    "rows": 45,
+    "color": "none",
+    "glyphs": true
+   },
+   "focus": "palette",
+   "view": "model draft",
+   "help_shown": false,
    "artifacts": [
     {
-     "identity": {
-      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9"
-     },
      "index": 1,
      "kind": "model + events",
      "name": "simple_initial.model.json",
+     "status": "opened",
      "selected": true,
-     "status": "opened"
+     "identity": {
+      "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9"
+     }
     }
    ],
-   "commands": [
-    {
-     "argument": "draft",
-     "command": "model",
-     "message": "model draft: simple_initial.model.json",
-     "ok": true,
-     "source": "palette"
-    }
-   ],
-   "comparison": null,
-   "draft": null,
-   "focus": "palette",
-   "full": false,
-   "help_shown": false,
-   "latest_error": null,
-   "marks": [],
-   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
-   "schema_version": "mantra.ui-diagnostic/v1alpha1",
-   "script": null,
-   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script",
    "selection": {
     "artifact": "simple_initial.model.json",
-    "labels": false,
-    "log_y": false,
-    "monitor_held_record": null,
-    "plot_cursor": 0,
+    "subject": null,
     "replicate": null,
-    "residual": "cwres",
+    "time_window": null,
     "runs_filter": "",
     "strip_row": 0,
-    "subject": null,
-    "time_window": null
+    "plot_cursor": 0,
+    "residual": "cwres",
+    "log_y": false,
+    "labels": false,
+    "monitor_held_record": null
    },
+   "marks": [],
+   "comparison": null,
+   "draft": null,
    "status": {
-    "kind": "ok",
-    "text": "model draft: simple_initial.model.json"
+    "text": "model draft: simple_initial.model.json",
+    "kind": "ok"
    },
-   "terminal": {
-    "color": "none",
-    "columns": 140,
-    "glyphs": true,
-    "rows": 45
+   "latest_error": null,
+   "commands": [
+    {
+     "source": "palette",
+     "command": "model",
+     "argument": "draft",
+     "ok": true,
+     "message": "model draft: simple_initial.model.json"
+    }
+   ],
+   "actions": 7,
+   "script": null,
+   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script"
+  }
+ },
+ "context": {
+  "source": "none",
+  "unavailable": [],
+  "reference": {
+   "leaves": {
+    "new": {
+     "about": "Writes a new model package at MODEL: a complete `--template`, or an empty model to build up (it compiles once it has a component and an endpoint)",
+     "usage": "model new [OPTIONS]",
+     "options": [
+      "--id <ID>: The scientific model's id; the file's stem when absent",
+      "--template <TEMPLATE>: A starting point from `mantra model templates`",
+      "--force: Overwrite an existing file"
+     ]
+    },
+    "show": {
+     "about": "Prints the model: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints, and whether it compiles",
+     "usage": "model show [OPTIONS]",
+     "options": [
+      "--format <FORMAT>: `tables` (with `--view map`) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (`mantra.model-map-tables/v1alpha2`)",
+      "--view <VIEW>: `listing` prints the model's declarations; `map` prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (`docs/model-map.md`)",
+      "--profile <PROFILE>: The map's profile: `structural`, or `dependency`, which adds the population parameters, random effects and covariates each node and relation reads as a second matrix",
+      "--charset <CHARSET>: The characters a text map may use; `ascii` is 7-bit",
+      "--width <WIDTH>: The width a text map's matrix must fit in; a wider one is printed in tiles of whole columns in matrix order, or, where not even one column fits, as a coordinate list of the same relations"
+     ]
+    },
+    "check": {
+     "about": "Compiles the model and reports the outcome; fails when it does not compile",
+     "usage": "model check [OPTIONS]",
+     "options": []
+    },
+    "status": {
+     "about": "Reports what a model under construction still lacks (issue #336): whether it loads, whether it compiles, every missing declaration with a command that adds it. Exits 0 either way; `check` is the gate",
+     "usage": "model status [OPTIONS]",
+     "options": [
+      "--format <FORMAT>: [default: json]"
+     ]
+    },
+    "explain": {
+     "about": "Says what a construction of the grammar takes (issue #336): a component kind, a likelihood kind, an expression node or a typed operation, with each field's type, its finite alternatives, the declarat…",
+     "usage": "model explain [OPTIONS] <TOPIC> [KIND]",
+     "options": [
+      "--format <FORMAT>: [default: json]"
+     ]
+    },
+    "review": {
+     "about": "Reviews what a model means before it is fit (issue #336): how each random effect enters, every variance with its standard deviation and every covariance with its correlation, each slot, route and dos…",
+     "usage": "model review [OPTIONS]",
+     "options": [
+      "--events <EVENTS>: A canonical event document to read the model's data against",
+      "--evaluate: With `--events`: evaluate the model on them (random effects at zero, no residual)",
+      "--format <FORMAT>: [default: json]"
+     ]
+    },
+    "kinds": {
+     "about": "Lists the structural component kinds with the fields each requires and may take",
+     "usage": "model kinds [OPTIONS]",
+     "options": []
+    },
+    "templates": {
+     "about": "Lists the templates `new --template` starts from",
+     "usage": "model templates [OPTIONS]",
+     "options": []
+    },
+    "apply": {
+     "about": "Applies typed operations (`mantra project transform`'s vocabulary), each `--op` a JSON object, a JSON list of them, or `@FILE` holding either",
+     "usage": "model apply [OPTIONS] --op <OPERATIONS>",
+     "options": [
+      "--op <OPERATIONS>: "
+     ]
+    },
+    "patch": {
+     "about": "Applies an RFC 6902 patch, JSON or `@FILE`, recorded as such",
+     "usage": "model patch [OPTIONS] --patch <PATCH>",
+     "options": [
+      "--patch <PATCH>: "
+     ]
+    },
+    "add-parameter": {
+     "about": "Declares a population parameter",
+     "usage": "model add-parameter [OPTIONS] --unit <UNIT> <ID> <VALUE>",
+     "options": [
+      "--unit <UNIT>: The unit symbol (`L/h`; `1` for a dimensionless parameter)",
+      "--domain <DOMAIN>: `positive`, `real`, `nonnegative`, `bounded:L,U`, `greater-than:L` or `less-than:U`",
+      "--role <ROLE>: [default: structural]"
+     ]
+    },
+    "set-parameter": {
+     "about": "Changes a population parameter's value, unit or domain",
+     "usage": "model set-parameter [OPTIONS] <ID>",
+     "options": [
+      "--value <VALUE>: ",
+      "--unit <UNIT>: ",
+      "--domain <DOMAIN>: "
+     ]
+    },
+    "relate": {
+     "about": "Declares a parameter relation (issue #98): each `--dependent` determined by the `--source` in its position through KIND (`same`, `factor`, `lt`, `le`, `gt`, `ge`). Every kind but `same` declares its …",
+     "usage": "model relate [OPTIONS] --dependent <DEPENDENT> --source <SOURCE> <ID> <KIND>",
+     "options": [
+      "--dependent <DEPENDENT>: ",
+      "--source <SOURCE>: ",
+      "--auxiliary <AUXILIARY>: ",
+      "--form <FORM>: [possible values: ratio, difference, variance, sd]",
+      "--block <BLOCK>: "
+     ]
+    },
+    "remove-relation": {
+     "about": "Removes a parameter relation (issue #98); its dependents keep their values, and its auxiliary goes with it unless the model reads it elsewhere",
+     "usage": "model remove-relation [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-mixture": {
+     "about": "Introduces a population mixture (issue #176): `--class` in order, its weights (`--weights`, fitted unless `--fixed-weights`), and each `--split PARAM=v1,v2,...` parameter split into `<PARAM>_<class>`…",
+     "usage": "model add-mixture [OPTIONS] --class <CLASSES> --weights <WEIGHTS> --split <PARAM=V1,V2,...> <ID>",
+     "options": [
+      "--class <CLASSES>: ",
+      "--weights <WEIGHTS>: One weight per class, comma separated; summing to one",
+      "--fixed-weights: The weights are fixed, not fitted",
+      "--split <PARAM=V1,V2,...>: "
+     ]
+    },
+    "add-network": {
+     "about": "Declares a feed-forward network (issue #56, `docs/neural-networks.md`): its `--input`s in order, its `--hidden` layers in order, then an identity output layer of one unit per `--network-output`; ever…",
+     "usage": "model add-network [OPTIONS] --input <NAME:UNIT:CENTER:SCALE> --network-output <NAME:UNIT:TRANSFORM[:OFFSET:SCALE]> --seed <SEED> <ID>",
+     "options": [
+      "--input <NAME:UNIT:CENTER:SCALE>: `NAME:UNIT:CENTER:SCALE`: the network reads `(value - CENTER) / SCALE`",
+      "--hidden <WIDTH:ACTIVATION>: `WIDTH:ACTIVATION`, one per hidden layer (`identity`, `tanh`, `softplus`, `expit`)",
+      "--network-output <NAME:UNIT:TRANSFORM[:OFFSET:SCALE]>: `NAME:UNIT:TRANSFORM[:OFFSET:SCALE]` (`identity` or `positive`; offset 0, scale 1)",
+      "--no-bias: Layers without bias",
+      "--init <INIT>: [default: glorot_uniform]",
+      "--seed <SEED>: ",
+      "--init-output-gain <GAIN>: A factor on the output layer's draws (issue #103): a small gain starts the network as a small correction to the model around it; recorded with the recipe"
+     ]
+    },
+    "remove-mixture": {
+     "about": "Removes the population mixture, keeping one class's branch of every read (issue #176)",
+     "usage": "model remove-mixture [OPTIONS] --keep <KEEP>",
+     "options": [
+      "--keep <KEEP>: "
+     ]
+    },
+    "remove-parameter": {
+     "about": "Removes a population parameter; a reference left behind shows in the compile status",
+     "usage": "model remove-parameter [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-effect": {
+     "about": "Adds a random effect to a block (created when absent) with a variance; the block's covariance grows by a zero row and column",
+     "usage": "model add-effect [OPTIONS] --block <BLOCK> <EFFECT>",
+     "options": [
+      "--block <BLOCK>: ",
+      "--variance <VARIANCE>: The effect's variance. Exactly one of `--variance` and `--sd` is given",
+      "--sd <SD>: The effect's standard deviation (issue #336): squared into the variance the package stores, both reported"
+     ]
+    },
+    "remove-effect": {
+     "about": "Removes a random effect and its row and column; an emptied block goes with it",
+     "usage": "model remove-effect [OPTIONS] <EFFECT>",
+     "options": []
+    },
+    "set-covariance": {
+     "about": "Sets a covariance cell, both triangles, of the block holding both effects",
+     "usage": "model set-covariance [OPTIONS] <ROW> <COLUMN> [VALUE]",
+     "options": [
+      "--correlation <CORRELATION>: The cell as a correlation (issue #336): written as the covariance it is at the variances the model stores now (the correlation times the square root of their product), all three reported"
+     ]
+    },
+    "add-structural": {
+     "about": "Declares a structural population parameter with its individual parameter and, unless `--mapping none`, its random effect (issue #336): one edit that expands to `add-parameter`, `add-effect` and `add-…",
+     "usage": "model add-structural [OPTIONS] --unit <UNIT> --individual <INDIVIDUAL> --mapping <MAPPING> <ID> <VALUE>",
+     "options": [
+      "--unit <UNIT>: ",
+      "--domain <DOMAIN>: [default: positive]",
+      "--individual <INDIVIDUAL>: The individual parameter's id",
+      "--mapping <MAPPING>: `none` (`P_i = P`), `exponential` (`P * exp(eta)`), `additive` (`P + eta`) or `proportional` (`P * (1 + eta)`)",
+      "--effect <EFFECT>: ",
+      "--block <BLOCK>: ",
+      "--variance <VARIANCE>: ",
+      "--sd <SD>: "
+     ]
+    },
+    "set-residual-error": {
+     "about": "Replaces an endpoint's residual error with one of the built-in normal kinds (issue #336), naming its parameters by `--residual FIELD=ID` or declaring them by `--new-residual FIELD=ID=VALUE:UNIT[:DOMA…",
+     "usage": "model set-residual-error [OPTIONS] <ENDPOINT>",
+     "options": [
+      "--likelihood <LIKELIHOOD>: ",
+      "--residual <FIELD=ID>: ",
+      "--new-residual <FIELD=ID=VALUE:UNIT[:DOMAIN]>: ",
+      "--likelihood-json <LIKELIHOOD_JSON>: "
+     ]
+    },
+    "add-covariate-effect": {
+     "about": "Adds a covariate effect to an individual parameter (issue #336; the operation `add_covariate_effect`): `power` `(c / reference)^theta`, `linear` `1 + theta (c - reference)` or `exponential` `exp(thet…",
+     "usage": "model add-covariate-effect [OPTIONS] --form <FORM> --reference <REFERENCE> --coefficient <ID=VALUE:UNIT[:DOMAIN]> <INDIVIDUAL> <COVARIATE>",
+     "options": [
+      "--form <FORM>: [possible values: power, linear, exponential]",
+      "--reference <REFERENCE>: ",
+      "--coefficient <ID=VALUE:UNIT[:DOMAIN]>: "
+     ]
+    },
+    "add-covariate-term": {
+     "about": "Adds a covariate term to an individual parameter (issue #336; the operation `add_covariate_term`): functions of the covariate on a chart, each with a coefficient, entering as `--entry` says",
+     "usage": "model add-covariate-term [OPTIONS] --term <TERM> --entry <ENTRY> <INDIVIDUAL> <COVARIATE>",
+     "options": [
+      "--term <TERM>: [possible values: linear, fractional_polynomial, restricted_cubic_spline, treatment_contrasts]",
+      "--entry <ENTRY>: How the term enters: `multiplicative`, `additive`, or `chart` (a `bounded_variability` parameter). Never assumed",
+      "--chart <CHART>: `identity`, `log` or `logit:LOWER,UPPER` (linear and spline terms)",
+      "--reference <REFERENCE>: ",
+      "--powers <POWERS>: A fractional polynomial's powers",
+      "--knots <KNOTS>: A spline's knots, in chart coordinates",
+      "--levels <LEVELS>: A categorical covariate's levels",
+      "--reference-level <REFERENCE_LEVEL>: ",
+      "--coefficient <ID=VALUE:UNIT[:DOMAIN]>: One per coefficient the term carries, in order"
+     ]
+    },
+    "add-individual": {
+     "about": "Declares an individual parameter from an expression written as text",
+     "usage": "model add-individual [OPTIONS] --unit <UNIT> --expression <EXPRESSION> <ID>",
+     "options": [
+      "--unit <UNIT>: ",
+      "--expression <EXPRESSION>: `CL * (WT / 70) ^ 0.75 * exp(ETA_CL)`: names are the model's declarations"
+     ]
+    },
+    "set-expression": {
+     "about": "Replaces an individual parameter's expression",
+     "usage": "model set-expression [OPTIONS] --expression <EXPRESSION> <ID>",
+     "options": [
+      "--expression <EXPRESSION>: "
+     ]
+    },
+    "remove-individual": {
+     "about": "Removes an individual parameter",
+     "usage": "model remove-individual [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-component": {
+     "about": "Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--deri…",
+     "usage": "model add-component [OPTIONS] <KIND> <ID>",
+     "options": [
+      "--set <KEY=VALUE>: ",
+      "--state <STATE>: ",
+      "--derivative <STATE=TEXT>: ",
+      "--dosing <DOSING>: `direct`, `direct:STATE` (a `generic_ode`), `direct:route=iv_bolus` (a mammillary component), or `MODE:KEY=VALUE,...` in general",
+      "--json <JSON>: The component as JSON or `@FILE`; `--set` and the others apply on top of it",
+      "--scaffold <ID=VALUE:UNIT[:DOMAIN]>: "
+     ]
+    },
+    "add-endpoint": {
+     "about": "Adds an endpoint: its component, prediction (`central_concentration`, `compartment=ID` or `output=ID`) and likelihood (a kind with `--residual KEY=ID` per residual parameter, or `--likelihood-json` f…",
+     "usage": "model add-endpoint [OPTIONS] --component <COMPONENT> --prediction <PREDICTION> <ID>",
+     "options": [
+      "--component <COMPONENT>: ",
+      "--prediction <PREDICTION>: ",
+      "--likelihood <LIKELIHOOD>: The likelihood's kind (`additive_normal`, `proportional_normal`, ...; see `mantra model explain likelihood`), its residual parameters named by `--residual` or declared by `--new-residual`. Exactly on…",
+      "--residual <KEY=ID>: A residual parameter of `--likelihood`'s kind: its field and the population parameter it names (`sigma_prop=SIGMA_PROP`)",
+      "--new-residual <FIELD=ID=VALUE:UNIT[:DOMAIN]>: Declares a residual parameter and names it in the likelihood in the same edit (issue #336)",
+      "--likelihood-json <LIKELIHOOD_JSON>: The likelihood as JSON or `@FILE`, for any kind the grammar has, an expression field as the grammar's typed graph",
+      "--unit <UNIT>: The endpoint's unit symbol, checked against its prediction's; without one the endpoint's unit is reported unverified"
+     ]
+    },
+    "add-output": {
+     "about": "Declares an output port of the model's interface (issue #396): a named quantity written as text over the model's states, parameters, effects and covariates. An endpoint observes it with `--prediction…",
+     "usage": "model add-output [OPTIONS] --expression <EXPRESSION> <ID>",
+     "options": [
+      "--expression <EXPRESSION>: `central / V_i`: names are the model's declarations",
+      "--unit <UNIT>: The output's unit symbol; without one the output's unit is reported unverified"
+     ]
+    },
+    "remove-output": {
+     "about": "Removes an output port; one an endpoint observes is refused, naming the endpoint",
+     "usage": "model remove-output [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-input": {
+     "about": "Declares an input port of the model's interface (issue #396): the covariate COVARIATE in UNIT, named as a place a composition may connect a signal. Standalone the model reads the covariate from the d…",
+     "usage": "model add-input [OPTIONS] --covariate <COVARIATE> --unit <UNIT> <ID>",
+     "options": [
+      "--covariate <COVARIATE>: ",
+      "--unit <UNIT>: "
+     ]
+    },
+    "remove-input": {
+     "about": "Removes an input port",
+     "usage": "model remove-input [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-hidden-chain": {
+     "about": "Declares a hidden chain several endpoints share (issues #386, #396), written in the grammar's shape: `{id = copd, states = [remission, exacerbation], initial = [{state = remission}, {state = exacerba…",
+     "usage": "model add-hidden-chain [OPTIONS] --chain <CHAIN>",
+     "options": [
+      "--chain <CHAIN>: The chain as text, or `@FILE`"
+     ]
+    },
+    "remove-hidden-chain": {
+     "about": "Removes a hidden chain no endpoint is a member of",
+     "usage": "model remove-hidden-chain [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-model-event": {
+     "about": "Declares a model-event rule (issues #194, #396) after those declared, written in the grammar's shape: `{id = rescue, trigger = threshold(expression = A / V_i, direction = falling, threshold = 10), ev…",
+     "usage": "model add-model-event [OPTIONS] --rule <RULE>",
+     "options": [
+      "--rule <RULE>: The rule as text, or `@FILE`"
+     ]
+    },
+    "remove-model-event": {
+     "about": "Removes a model-event rule; one another rule is triggered by is refused",
+     "usage": "model remove-model-event [OPTIONS] <ID>",
+     "options": []
+    },
+    "add-model-event-register": {
+     "about": "Declares a model-event register (issues #326, #396): a number the rules remember, `--initial` at the state start",
+     "usage": "model add-model-event-register [OPTIONS] --initial <INITIAL> <ID>",
+     "options": [
+      "--initial <INITIAL>: "
+     ]
+    },
+    "remove-model-event-register": {
+     "about": "Removes a model-event register",
+     "usage": "model remove-model-event-register [OPTIONS] <ID>",
+     "options": []
+    },
+    "set-block-structure": {
+     "about": "Declares a subject-level block's covariance block-diagonal in the groups `--group` gives, which partition its effects, or with `--dense` removes the structure (issue #396). Every covariance between t…",
+     "usage": "model set-block-structure [OPTIONS] <BLOCK>",
+     "options": [
+      "--group <E1,E2,...>: One group of effects, `E1,E2,...`; given once per group",
+      "--dense: Every cell of the block estimated: no structure"
+     ]
+    },
+    "set-imputation": {
+     "about": "Declares how a covariate is imputed between its series values (issue #396): `step_forward`, `step_backward`, `smooth` (linear), `smooth:linear` or `smooth:log`",
+     "usage": "model set-imputation [OPTIONS] <COVARIATE> <IMPUTATION>",
+     "options": []
+    },
+    "set-level": {
+     "about": "Sets the level a random-effect block is drawn at (issue #396): `subject`, `group:COVARIATE[:PARENT]`, `occasion` or `period` (each with its rule's flags), or `inferred_occasion` (with `--process`). A…",
+     "usage": "model set-level [OPTIONS] <BLOCK> <LEVEL>",
+     "options": [
+      "--trigger <TRIGGER>: What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`",
+      "--sharing <SHARING>: Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`",
+      "--before-first-boundary <BEFORE_FIRST_BOUNDARY>: Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`",
+      "--missing-value <MISSING_VALUE>: A consumed record in a declared missing state: `reject` or `as_level`. Given only where the trigger or key reads a series or tag that admits one",
+      "--process <PROCESS>: An inferred occasion's process as JSON or `@FILE` (`docs/segmented-iov.md` section 2)"
+     ]
+    },
+    "add-occasion-effect": {
+     "about": "Adds an occasion-level random effect EFFECT with `--variance` to `--block` (issue #52), declared under the rule's flags if the model has no occasion block, and multiplies the individual parameter IND…",
+     "usage": "model add-occasion-effect [OPTIONS] --block <BLOCK> --variance <VARIANCE> <EFFECT> <INDIVIDUAL>",
+     "options": [
+      "--block <BLOCK>: ",
+      "--variance <VARIANCE>: ",
+      "--trigger <TRIGGER>: What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`",
+      "--sharing <SHARING>: Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`",
+      "--before-first-boundary <BEFORE_FIRST_BOUNDARY>: Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`",
+      "--missing-value <MISSING_VALUE>: A consumed record in a declared missing state: `reject` or `as_level`. Given only where the trigger or key reads a series or tag that admits one"
+     ]
+    },
+    "remove-endpoint": {
+     "about": "Removes an endpoint; a residual parameter no likelihood reads afterwards goes with it",
+     "usage": "model remove-endpoint [OPTIONS] <ID>",
+     "options": []
+    },
+    "set-dose-value": {
+     "about": "Sets a dose-value slot's source: `event`, `individual:ID` or `literal:X`",
+     "usage": "model set-dose-value [OPTIONS] --source <SOURCE> <SLOT>",
+     "options": [
+      "--source <SOURCE>: "
+     ]
+    },
+    "add-trajectory": {
+     "about": "Adds a FREM curve trajectory (issue #216): COVARIATE, measured with error over time, is described by the individual parameter CURVE, an explicit `--form` in `--clock`. Each `--parameter` is one slot …",
+     "usage": "model add-trajectory [OPTIONS] --unit <UNIT> --form <FORM> --clock <CLOCK> --parameter <ID=VALUE:UNIT[:DOMAIN]> --error <ID=VALUE:UNIT> --window <START,END> <COVARIATE> <CURVE>",
+     "options": [
+      "--unit <UNIT>: The curve's unit: the measured covariate's",
+      "--form <FORM>: [possible values: linear, exponential, logistic, emax, rcs]",
+      "--knots <KNOTS>: The spline's knots in the clock's unit, `K1,K2,K3,...` (`--form rcs`)",
+      "--clock <CLOCK>: The clock as text: `time(h)`, or an anchored clock such as `time_since(state_start, select=first, side=after, unit=h)`",
+      "--parameter <ID=VALUE:UNIT[:DOMAIN]>: ",
+      "--random-effect <PARAMETER=EFFECT:VARIANCE[:multiplicative|additive]>: A random effect on one of the trajectory's parameters; multiplicative by default",
+      "--scale <SCALE>: [default: identity]",
+      "--error <ID=VALUE:UNIT>: The measurement error's standard deviation, a new residual parameter",
+      "--output-port <OUTPUT_PORT>: The output port that is exactly the curve; `CURVE_OUT` when absent",
+      "--endpoint <ENDPOINT>: The measurement endpoint; `COVARIATE_OBS` when absent",
+      "--domain <DOMAIN>: [default: positive]",
+      "--window <START,END>: The interval the measurements lie in, `START,END`",
+      "--time-origin <TIME_ORIGIN>: An event time every subject's state starts at, or `state_start`",
+      "--associated <ASSOCIATED>: Response effects associated with the trajectory's effects, `ETA_A,ETA_B`",
+      "--structural <STRUCTURAL>: The response's coefficients on the curve, `BWCL,BWV`: makes the trajectory structural",
+      "--replace-covariate-reads: "
+     ]
+    },
+    "rename": {
+     "about": "Renames an id of one class everywhere the package reads it",
+     "usage": "model rename [OPTIONS] --class <CLASS> <FROM> <TO>",
+     "options": [
+      "--class <CLASS>: [possible values: parameter, random_effect, individual, block, state, component, endpoint, covariate, output, model]"
+     ]
+    }
    },
-   "view": "model draft",
-   "workspace_version": "0.1.0"
+   "explain_topics": [
+    "component",
+    "likelihood",
+    "expression",
+    "operation"
+   ]
   }
  }
 }

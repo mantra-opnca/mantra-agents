@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { AGENT_RESPONSE_SCHEMA, isValidResponse, type AgentResponse } from "@mantra/contract";
 import { AGENTS, answerRequest, RecordingProvider, type ReadContext, type ReadTools } from "mantra-agents";
-import { CASES, fixture, fixtureTools, type Fixture } from "./cases.ts";
+import { CASES, posed, fixture, fixtureTools, type Fixture } from "./cases.ts";
 import { grade, noLeak } from "./graders.ts";
 
 function asked(f: Fixture, question?: string): Fixture["request"] {
@@ -32,11 +32,11 @@ describe("fixtures are requests the pinned workspace sent", () => {
 for (const c of CASES) {
   describe(c.name, () => {
     const f = fixture(c.fixture);
-    const request = asked(f, c.question);
+    const request = posed(c, f);
 
     test("a right answer passes every grader, through the agent", async () => {
       const provider = new RecordingProvider({ answer: c.good(f) });
-      const run = await answerRequest(c.spec, request, { provider, tools: fixtureTools(f.context), budgetMs: 5_000 });
+      const run = await answerRequest(c.spec, request, { provider, tools: fixtureTools(f.context), reference: f.context?.reference, budgetMs: 5_000 });
       expect(run.outcome).toBe("answered");
       expect(run.dropped).toEqual([]);
       expect(run.response.proposals).toEqual(c.good(f).proposals);
@@ -52,7 +52,7 @@ for (const c of CASES) {
 
         // The same model behind the agent's runtime.
         const provider = new RecordingProvider({ answer: wrong.answer(f) });
-        const run = await answerRequest(c.spec, request, { provider, tools: fixtureTools(f.context), budgetMs: 5_000 });
+        const run = await answerRequest(c.spec, request, { provider, tools: fixtureTools(f.context), reference: f.context?.reference, budgetMs: 5_000 });
         expect(isValidResponse(run.response)).toBe(true);
         if (wrong.runtime === "answer_withheld") {
           expect(run.outcome).toBe("answer_withheld");
@@ -96,13 +96,13 @@ describe("the leak grader", () => {
   test("does not grade the user's own question", async () => {
     const provider = new RecordingProvider({ answer: { message: "ok", proposals: [] } });
     const request = { ...f.request, question: "open /Users/me/run and look" };
-    const run = await answerRequest(AGENTS[0]!, request, { provider, tools: fixtureTools(f.context), budgetMs: 5_000 });
+    const run = await answerRequest(AGENTS[0]!, request, { provider, tools: fixtureTools(f.context), reference: f.context?.reference, budgetMs: 5_000 });
     expect(noLeak({ spec: AGENTS[0]!, request, response: run.response, prompts: provider.calls, context: run.context })).toEqual([]);
   });
 
   test("the prompt carries the read context and says where it came from", async () => {
     const provider = new RecordingProvider({ answer: { message: "ok", proposals: [] } });
-    await answerRequest(AGENTS[1]!, f.request, { provider, tools: fixtureTools(f.context), budgetMs: 5_000 });
+    await answerRequest(AGENTS[1]!, f.request, { provider, tools: fixtureTools(f.context), reference: f.context?.reference, budgetMs: 5_000 });
     expect(provider.calls).toHaveLength(1);
     expect(provider.calls[0]!.prompt).toContain("Read from the project through mantra-cli");
     expect(provider.calls[0]!.prompt).toContain('"converged": true');

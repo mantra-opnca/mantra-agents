@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { cannotAnswer, parseRequest } from "@mantra/contract";
-import { AGENTS, agentNamed, makeProvider, makeTools, parseArguments, readStdin, UsageError, write, type AgentSpec, type ReadTools } from "mantra-agents";
+import { AGENTS, agentNamed, findMantra, makeProvider, makeTools, parseArguments, readStdin, UsageError, write, type AgentSpec, type ReadTools } from "mantra-agents";
 import { orchestrate } from "../src/index.ts";
 
 let tools: ReadTools | undefined;
@@ -19,7 +19,7 @@ try {
   } else {
     const opened = await makeTools(args);
     tools = opened.tools;
-    const result = await orchestrate(parsed.request, specs, { provider: (agent) => makeProvider(args, agent), tools, budgetMs: args.budgetMs });
+    const result = await orchestrate(parsed.request, specs, { provider: (agent) => makeProvider(args, agent), tools, mantra: findMantra(args), budgetMs: args.budgetMs });
     for (const { agent, run } of result.answers) process.stderr.write(`mantra-agent: ${agent} ${run.outcome}\n`);
     if (opened.note) result.response.message = `${result.response.message} (${opened.note})`;
     write(result.response);

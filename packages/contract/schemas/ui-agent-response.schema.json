@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "UiAgentProposal": {
+      "additionalProperties": false,
+      "description": "One proposed workspace command.",
+      "properties": {
+        "argument": {
+          "default": "",
+          "description": "Its argument, as it would be typed after the id in the palette.",
+          "type": "string"
+        },
+        "command": {
+          "description": "A command id from the request's `commands`.",
+          "type": "string"
+        },
+        "rationale": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "mantra.ui-agent-response/v1alpha1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An agent's answer: one JSON object on its standard output.",
+  "properties": {
+    "message": {
+      "description": "What the agent says to the user.",
+      "type": "string"
+    },
+    "proposals": {
+      "default": [],
+      "description": "Workspace commands it proposes, in order. Nothing runs until the user accepts one.",
+      "items": {
+        "$ref": "#/$defs/UiAgentProposal"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "mantra.ui-agent-response/v1alpha1"
+    }
+  },
+  "required": [
+    "message"
+  ],
+  "title": "MANTRA ui agent response",
+  "type": "object"
+}

@@ -6,7 +6,7 @@ import {
   checkProposal,
   coerceResponse,
   parseRequest,
-  RESPONSE_JSON_SCHEMA,
+  MODEL_ANSWER_SCHEMA,
   type AgentRequest,
   type AgentResponse,
   type Proposal,
@@ -16,6 +16,7 @@ import { forbiddenClaims } from "./guard.ts";
 import { buildPrompt } from "./prompt.ts";
 import { ProviderError, type Provider } from "./provider.ts";
 import type { AgentSpec } from "./spec.ts";
+import type { ModelReference } from "./reference.ts";
 import type { ReadTools } from "./tools.ts";
 
 /** Milliseconds an agent takes at most: inside the workspace's 300 s, as the wrapper it replaces was. */
@@ -24,6 +25,10 @@ export const DEFAULT_BUDGET_MS = 280_000;
 export interface RunOptions {
   provider: Provider;
   tools?: ReadTools;
+  /** The `mantra` executable a syntax reference is read from, for an agent that declares one. */
+  mantra?: string;
+  /** A reference already read, in place of reading one. */
+  reference?: ModelReference;
   budgetMs?: number;
   signal?: AbortSignal;
 }
@@ -60,13 +65,13 @@ export async function answerRequest(spec: AgentSpec, request: AgentRequest, opti
   if (options.signal?.aborted) stop();
   const timer = setTimeout(stop, budgetMs);
   try {
-    const context = await gatherContext(request, options.tools);
+    const context = await gatherContext(request, options.tools, { spec, mantra: options.mantra, reference: options.reference });
     const { system, prompt } = buildPrompt(spec, request, context);
     let value: unknown;
     try {
       const remaining = Math.max(1, budgetMs - (Date.now() - started));
       value = await Promise.race([
-        options.provider.complete({ system, prompt, schema: RESPONSE_JSON_SCHEMA, timeoutMs: remaining, signal: stopper.signal }),
+        options.provider.complete({ system, prompt, schema: MODEL_ANSWER_SCHEMA, timeoutMs: remaining, signal: stopper.signal }),
         new Promise<never>((_, reject) => {
           const late = () => reject(new ProviderError("timed_out", `${options.provider.name} did not answer in ${Math.round(budgetMs / 1000)} s`));
           if (stopper.signal.aborted) late();
@@ -108,7 +113,7 @@ export async function answerRequest(spec: AgentSpec, request: AgentRequest, opti
     const dropped: AgentRun["dropped"] = [];
     for (const proposal of answer.proposals) {
       const verdict = checkProposal(proposal, request, allowed);
-      const why = verdict.ok ? spec.refuse?.(proposal, request) : verdict.detail;
+      const why = verdict.ok ? spec.refuse?.(proposal, request, context) : verdict.detail;
       if (why) dropped.push({ proposal, why });
       else kept.push(proposal);
     }

@@ -1,14 +1,15 @@
 // The contract between `mantra ui --agent` and an agent (#189 Stage 6, #335): one
-// `mantra.ui-agent-request/v1alpha1` on stdin, one `mantra.ui-agent-response/v1alpha1` on stdout.
-// The contract is MANTRA's; this module reads it and never extends it.
+// `mantra.ui-agent-request/v1alpha2` on stdin, one `mantra.ui-agent-response/v1alpha1` on stdout.
+// The contract is MANTRA's (its `docs/agents.md`); this module reads it and never extends it. The
+// schemas under `../schemas/` are copies of MANTRA's generated `schemas/ui-*.schema.json`; a test
+// holds them to the originals wherever `MANTRA_SCHEMAS` names that directory.
 
 import Ajv2020 from "ajv/dist/2020";
-import requestSchema from "../schemas/provisional/ui-agent-request.schema.json" with { type: "json" };
-import responseSchema from "../schemas/provisional/ui-agent-response.schema.json" with { type: "json" };
-import diagnosticSchema from "../schemas/provisional/ui-diagnostic.schema.json" with { type: "json" };
-import { isObject, type JsonObject } from "./json.ts";
+import requestSchema from "../schemas/ui-agent-request.schema.json" with { type: "json" };
+import responseSchema from "../schemas/ui-agent-response.schema.json" with { type: "json" };
+import { isObject, type Json, type JsonObject } from "./json.ts";
 
-export const AGENT_REQUEST_SCHEMA = "mantra.ui-agent-request/v1alpha1";
+export const AGENT_REQUEST_SCHEMA = "mantra.ui-agent-request/v1alpha2";
 export const AGENT_RESPONSE_SCHEMA = "mantra.ui-agent-response/v1alpha1";
 export const UI_DIAGNOSTIC_SCHEMA = "mantra.ui-diagnostic/v1alpha1";
 /** Seconds after which the workspace stops an agent. An agent answers well inside it. */
@@ -24,11 +25,57 @@ export interface CommandOffer {
   unavailable_because?: string;
 }
 
+/** A proposal of an earlier answer and what became of it. */
+export interface ProposalOutcome {
+  command: string;
+  argument: string;
+  /** `pending`, `accepted`, `rejected` or `refused`. */
+  status: string;
+  /** For an accepted proposal, whether the command succeeded. */
+  ok?: boolean | null;
+}
+
+/** An earlier question of this session and its answer, as the workspace kept it. */
+export interface ExchangeSummary {
+  agent: string;
+  question: string;
+  message: string;
+  truncated: boolean;
+  proposals: ProposalOutcome[];
+}
+
+/** A fit result's own statements. `converged` is the fit's flag. */
+export interface ReportedFit {
+  objective: string;
+  converged: boolean;
+  stopped_at_noise_floor?: boolean | null;
+  optimizer?: string | null;
+  total_subjects?: number | null;
+  failed_subjects?: number | null;
+  conditional_hessian_audit?: string | null;
+  uncertainty_unavailable?: Json;
+}
+
+/** What one opened artifact's own records report: never derived by the workspace. */
+export interface ReportedStatus {
+  /** The artifact's 1-based position in `screen.artifacts`. */
+  artifact: number;
+  status: string;
+  fit?: ReportedFit | null;
+  uncertainty?: { status?: string | null; qualified?: boolean | null; metric_outcome?: string | null } | null;
+}
+
 export interface AgentRequest {
   schema_version: typeof AGENT_REQUEST_SCHEMA;
+  /** The same for every question of one workspace run; it says nothing about the user. */
+  session_id: string;
   question: string;
   rules: string[];
   commands: CommandOffer[];
+  /** Earlier exchanges, oldest first. An accepted proposal there has already run. */
+  history: ExchangeSummary[];
+  history_dropped: number;
+  reported: ReportedStatus[];
   /** The screen's diagnostic record, redacted (`mantra.ui-diagnostic/v1alpha1`). */
   screen: JsonObject;
 }
@@ -46,11 +93,39 @@ export interface AgentResponse {
 }
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
-ajv.addSchema(diagnosticSchema);
 const validateRequest = ajv.compile(requestSchema);
 const validateResponseDocument = ajv.compile(responseSchema);
 
+/** MANTRA's response schema, as published. */
 export const RESPONSE_JSON_SCHEMA = responseSchema;
+
+/**
+ * The form a model is asked to answer in: the published response with every field required and
+ * no reference to resolve, which every structured-output backend takes. Anything that conforms
+ * to it is a published response (held by a test).
+ */
+export const MODEL_ANSWER_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["message", "proposals"],
+  properties: {
+    message: { type: "string", description: "What you say to the user." },
+    proposals: {
+      type: "array",
+      description: "Workspace commands you propose, in order. Nothing runs until the user accepts one.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["command", "argument", "rationale"],
+        properties: {
+          command: { type: "string", description: "A command id from the commands you were given." },
+          argument: { type: "string", description: "Its argument, as typed after the id; empty if none." },
+          rationale: { type: "string" },
+        },
+      },
+    },
+  },
+} as const;
 
 export type ParsedRequest =
   | { ok: true; request: AgentRequest }

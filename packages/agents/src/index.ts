@@ -4,6 +4,7 @@ export * from "./providers/claude-cli.ts";
 export * from "./providers/anthropic.ts";
 export * from "./tools.ts";
 export * from "./context.ts";
+export * from "./reference.ts";
 export * from "./guard.ts";
 export * from "./spec.ts";
 export * from "./prompt.ts";

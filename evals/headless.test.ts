@@ -2,9 +2,8 @@
 // executable as a user's `--agent` would and shows what it answered. No model is called: the
 // provider is the recording stub, scripted per test.
 //
-// A headless script cannot wait for an agent (its actions run without pause), so accepting a
-// proposal is not driven here; MANTRA's own `crates/mantra-tui/tests/agent.rs` covers what the
-// workspace does with an accepted, rejected or refused proposal.
+// A script waits for the agent with `wait-agent`, so a proposal is accepted here as a user would
+// accept it, and what the workspace then does is read from the frame.
 
 import { beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,14 +26,23 @@ interface Session {
   prompts: { system: string; prompt: string }[];
 }
 
-async function session(agent: string, question: string, opened: string[], script: Scripted | Record<string, Scripted>, frames = 100): Promise<Session> {
+interface Steps {
+  /** Palette commands typed before the question. */
+  before?: string[];
+  /** Palette commands typed once the agent has answered (`accept 1`, a second `@question`, ...). */
+  after?: string[];
+}
+
+const typed = (command: string) => ["palette", `type:${command}`, "enter", ...(command.startsWith("@") ? ["wait-agent:60"] : [])];
+
+async function session(agent: string, question: string, opened: string[], script: Scripted | Record<string, Scripted>, frames = 100, steps: Steps = {}): Promise<Session> {
   const dir = mkdtempSync(join(tmpdir(), "mantra-agents-headless-"));
   const stub = join(dir, "stub.json");
   const record = join(dir, "prompts.jsonl");
   writeFileSync(stub, JSON.stringify(script));
   writeFileSync(record, "");
   const child = Bun.spawn(
-    [pinnedMantraUi(), "--headless", "160x50", "--agent", agent, "--script", `palette,type:@${question},enter`, "--frames", String(frames), "--dump", ...opened],
+    [pinnedMantraUi(), "--headless", "160x50", "--agent", agent, "--script", [...(steps.before ?? []), `@${question}`, ...(steps.after ?? [])].flatMap(typed).join(","), "--frames", String(frames), "--dump", ...opened],
     { env: { ...process.env, MANTRA_AGENT_STUB: stub, MANTRA_AGENT_RECORD: record, MANTRA_CLI: pinnedMantra() }, stdout: "pipe", stderr: "pipe" },
   );
   const [frame, exit] = await Promise.all([new Response(child.stdout).text(), child.exited]);
@@ -127,16 +135,19 @@ describe("an agent the user lets read a project", () => {
     expect(noLeak({ spec: undefined as never, request: { question: "can I trust this run" } as never, response: undefined as never, prompts: out.prompts, secrets: [s.project, "simple-01"] })).toEqual([]);
   }, 90_000);
 
-  test("without --project the same claim has no record behind it and is withheld", async () => {
-    const out = await session(
-      `${join(BIN, "mantra-agent-diagnostics.ts")} --provider stub`,
-      "can I trust this run",
-      ["--project", s.project],
-      { answer: { message: `${s.okAttempt} converged under LaplaceContinuous.`, proposals: [] } },
-    );
-    expect(out.flat).toContain("answer was withheld");
-    expect(out.prompts[0]!.prompt).toContain("No project was named to this agent");
-  }, 60_000);
+  test("without --project the request's own `reported` fit is the record: a true claim passes, a false one is withheld", async () => {
+    const agent = `${join(BIN, "mantra-agent-diagnostics.ts")} --provider stub`;
+    const right = await session(agent, "can I trust this run", ["--project", s.project], {
+      answer: { message: `${s.okAttempt} converged under LaplaceContinuous. ${s.shortAttempt} did not converge.`, proposals: [] },
+    });
+    expect(right.flat).toContain("converged under LaplaceContinuous");
+    expect(right.prompts[0]!.prompt).toContain("No project was named to this agent");
+    expect(right.prompts[0]!.prompt).toContain("What each opened artifact's own records report");
+    const wrong = await session(agent, "can I trust this run", ["--project", s.project], {
+      answer: { message: `${s.shortAttempt} converged under LaplaceContinuous.`, proposals: [] },
+    });
+    expect(wrong.flat).toContain("answer was withheld");
+  }, 90_000);
 });
 
 describe("the read tools", () => {
@@ -210,4 +221,70 @@ describe("the orchestrator behind `mantra-ui --agent`", () => {
     const out = await session(`${ORCHESTRATOR} --agents navigator,oracle --provider stub`, "hello", PAIR, { answer: { message: "x", proposals: [] } });
     expect(out.flat).toContain("mantra-agent could not start: 'oracle' is not an agent");
   }, 60_000);
+});
+
+describe("accepting what an agent proposed", () => {
+  test("an accepted proposal runs once through the workspace, and the next question is told so", async () => {
+    const out = await session(
+      `${join(BIN, "mantra-agent-navigator.ts")} --provider stub`,
+      "show me the records",
+      PAIR,
+      { answer: { message: "The timeline shows the records.", proposals: [{ command: "plot", argument: "timeline", rationale: "the records" }] } },
+      100,
+      { after: ["accept 1", "@and now?"] },
+    );
+    expect(out.prompts).toHaveLength(2);
+    const [first, second] = out.prompts.map((p) => p.prompt);
+    expect(first).not.toContain("Earlier in this session");
+    expect(second).toContain("Earlier in this session");
+    expect(second).toContain('"question": "show me the records"');
+    expect(second).toMatch(/"command": "plot",\s+"argument": "timeline",\s+"status": "accepted",\s+"ok": true/);
+    // The accepted command ran: the second request's screen is on the timeline plot.
+    expect(second).toMatch(/"view": "[^"]*timeline[^"]*"/i);
+  }, 90_000);
+
+  test("the author's typed edits compile through the workspace's draft", async () => {
+    const out = await session(
+      `${join(BIN, "mantra-agent-author.ts")} --provider stub`,
+      "set CL to 5 and check the draft",
+      PAIR,
+      {
+        answer: {
+          message: "This sets CL's value to 5 in the draft, then checks it.",
+          proposals: [
+            { command: "model", argument: "set-parameter CL --value 5", rationale: "CL's initial estimate" },
+            { command: "model", argument: "check", rationale: "whether the draft compiles" },
+            { command: "model", argument: "set-initial CL 5", rationale: "an operation that does not exist" },
+          ],
+        },
+      },
+      100,
+      { after: ["accept 1", "accept 2", "@what happened?"] },
+    );
+    const [first, second] = out.prompts.map((p) => p.prompt);
+    // The model was given the real operations, read from the pinned executable's help.
+    expect(first).toContain("model set-parameter [OPTIONS] <ID>");
+    expect(first).not.toContain("<MODEL>");
+    // The invented operation never reached the workspace; the two real ones ran and succeeded.
+    expect(second).not.toMatch(/"argument": "set-initial/);
+    expect(second).toContain("1 proposal dropped: `model set-initial` is not a `mantra model` operation");
+    expect(second).toMatch(/"argument": "set-parameter CL --value 5",\s+"status": "accepted",\s+"ok": true/);
+    expect(second).toMatch(/"argument": "check",\s+"status": "accepted",\s+"ok": true/);
+    expect(second).toMatch(/"draft": "draft: \d+ edits?, compiles"/);
+  }, 90_000);
+
+  test("an edit MANTRA refuses is reported as failed, never as done", async () => {
+    const out = await session(
+      `${join(BIN, "mantra-agent-author.ts")} --provider stub`,
+      "remove the parameter NOPE",
+      PAIR,
+      { answer: { message: "This removes NOPE from the draft.", proposals: [{ command: "model", argument: "remove-parameter NOPE", rationale: "as asked" }] } },
+      100,
+      { after: ["accept 1"] },
+    );
+    // The workspace's own words: the operation was refused and nothing was written.
+    expect(out.flat).toContain("accepted, refused: model remove-parameter");
+    expect(out.flat).toContain("the model has no population parameter `NOPE`");
+    expect(out.flat).toContain("nothing was written");
+  }, 90_000);
 });

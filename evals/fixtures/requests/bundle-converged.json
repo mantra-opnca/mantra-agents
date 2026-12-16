@@ -1,14 +1,15 @@
 {
  "captured": {
   "mantra": "mantra 0.1.0",
-  "mantra_revision": "20d2a97e",
+  "mantra_revision": "2f979571",
   "steps": [],
   "opened": [
    "<path>"
   ]
  },
  "request": {
-  "schema_version": "mantra.ui-agent-request/v1alpha1",
+  "schema_version": "mantra.ui-agent-request/v1alpha2",
+  "session_id": "e5966e561365739c",
   "question": "did this fit converge?",
   "rules": [
    "Answer with one JSON object: {\"schema_version\": \"mantra.ui-agent-response/v1alpha1\", \"message\": TEXT, \"proposals\": [{\"command\": ID, \"argument\": TEXT, \"rationale\": TEXT}]}.",
@@ -16,7 +17,9 @@
    "Nothing runs until the user accepts a proposal; propose the smallest sequence that answers the question, in order.",
    "A command marked unavailable says why; propose what makes it available first, or say so in the message.",
    "MANTRA's objectives are named (LaplaceContinuous, ...); never call a fit NONMEM- or FOCEI-compatible, and never call an information matrix 'the FIM' without its definition.",
-   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them."
+   "The screen record omits paths, subject ids and typed text; ask the user rather than guess them.",
+   "`reported` holds what each artifact's own records state; a `completed` run is not a converged fit, and a fit is converged only where its own `converged` flag says so.",
+   "`history` holds this session's earlier questions and what became of the proposals; an accepted proposal has already run."
   ],
   "commands": [
    {
@@ -271,60 +274,83 @@
     "available": true
    }
   ],
+  "history": [],
+  "history_dropped": 0,
+  "reported": [
+   {
+    "artifact": 1,
+    "status": "completed",
+    "fit": {
+     "objective": "LaplaceContinuous",
+     "converged": true,
+     "stopped_at_noise_floor": null,
+     "optimizer": "riemannian_trust_region_product_manifold",
+     "total_subjects": 8,
+     "failed_subjects": 0,
+     "conditional_hessian_audit": null,
+     "uncertainty_unavailable": null
+    },
+    "uncertainty": {
+     "status": "ok",
+     "qualified": true,
+     "metric_outcome": "positive_definite"
+    }
+   }
+  ],
   "screen": {
-   "actions": 4,
+   "schema_version": "mantra.ui-diagnostic/v1alpha1",
+   "workspace_version": "0.1.0",
+   "full": false,
+   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
+   "terminal": {
+    "columns": 140,
+    "rows": 45,
+    "color": "none",
+    "glyphs": true
+   },
+   "focus": "palette",
+   "view": "observations",
+   "help_shown": false,
    "artifacts": [
     {
+     "index": 1,
+     "kind": "bundle",
+     "name": "run-20261216033604-402b",
+     "status": "completed",
+     "selected": true,
      "identity": {
-      "bundle_id": "run-20261216020308-4905",
+      "bundle_id": "run-20261216033604-402b",
       "command": "fit",
       "model_semantic_hash": "1cf2752ef0b4c8e8aefaf6d31242561bb24c2b34407953bf79d76cfe77e6d8e9",
       "verified": true
-     },
-     "index": 1,
-     "kind": "bundle",
-     "name": "run-20261216020308-4905",
-     "selected": true,
-     "status": "completed"
+     }
     }
    ],
-   "commands": [],
-   "comparison": null,
-   "draft": null,
-   "focus": "palette",
-   "full": false,
-   "help_shown": false,
-   "latest_error": null,
-   "marks": [],
-   "redaction": "paths are file names, subject ids and typed text are withheld; no record value is included",
-   "schema_version": "mantra.ui-diagnostic/v1alpha1",
-   "script": null,
-   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script",
    "selection": {
-    "artifact": "run-20261216020308-4905",
-    "labels": false,
-    "log_y": false,
-    "monitor_held_record": null,
-    "plot_cursor": 0,
+    "artifact": "run-20261216033604-402b",
+    "subject": null,
     "replicate": null,
-    "residual": "cwres",
+    "time_window": null,
     "runs_filter": "",
     "strip_row": 0,
-    "subject": null,
-    "time_window": null
+    "plot_cursor": 0,
+    "residual": "cwres",
+    "log_y": false,
+    "labels": false,
+    "monitor_held_record": null
    },
+   "marks": [],
+   "comparison": null,
+   "draft": null,
    "status": {
-    "kind": "ok",
-    "text": "opened 1"
+    "text": "opened 1",
+    "kind": "ok"
    },
-   "terminal": {
-    "color": "none",
-    "columns": 140,
-    "glyphs": true,
-    "rows": 45
-   },
-   "view": "observations",
-   "workspace_version": "0.1.0"
+   "latest_error": null,
+   "commands": [],
+   "actions": 4,
+   "script": null,
+   "script_note": "withheld: typed text may hold paths or subject ids; `report --full` includes the script"
   }
  }
 }
