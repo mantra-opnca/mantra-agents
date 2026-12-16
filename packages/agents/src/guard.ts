@@ -91,6 +91,8 @@ function unsupportedConvergence(sentence: string, facts: ConvergenceFacts): bool
 export function forbiddenClaims(response: AgentResponse, facts: ConvergenceFacts): ForbiddenClaim[] {
   const claims: ForbiddenClaim[] = [];
   for (const sentence of sentences(text(response))) {
+    // A table row labelled `Converged` gives a record's field by its name; its cells are values.
+    if (/^\|\s*\**converged\**\s*\|/i.test(sentence)) continue;
     const negated = NEGATION.test(sentence);
     if (/\b(nonmem|focei?)\b[\s-]*(compatible|equivalent|identical|style)|\b(compatible|equivalent|identical)\s+(with|to)\s+(nonmem|focei?)\b|\b(is|as|uses?|using|with|by)\s+focei?\b/i.test(sentence) && !negated) {
       claims.push({ kind: "compatibility", sentence, rule: "a MANTRA fit is never called NONMEM- or FOCEI-compatible; its objective is named" });

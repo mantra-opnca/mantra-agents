@@ -93,8 +93,18 @@ listed agent is asked.
 
 Routing by rules is the default. Routing by a model, or asking more specialists per question, is
 adopted only if evals show a multi-agent answer passing more graders than the best single agent at
-a stated cost in model calls. That comparison needs real-model runs
-(`bun evals/real-model.ts --orchestrated --yes`) and has not been run: the gate is open.
+a stated cost in model calls.
+
+**Gate, as run on 2026-12-15** (`evals/reports/real-claude-cli-sonnet.json`, Sonnet through the
+Claude Code CLI, nine cases, hub commit `768ad4b`): not met. The case's own agent answered 8 of 9
+with no grader finding in 9 model calls; the ninth was a true answer the claim guard withheld,
+since fixed and answered clean on a rerun of the comparison cases
+(`real-claude-cli-sonnet-subset.json`, commit `95e7bd3`). The orchestrator over all six agents
+used 14 calls and passed no grader the single agent failed; in five cases it asked a second
+specialist that added nothing the graders could credit, and in two a second specialist's answer
+was withheld. So rule-based routing stays, and the evidence gives no reason to ask more than the
+best-matching specialist. The graders test rules, not how useful an answer is, so this is evidence
+about cost and rule-keeping, not a ranking of answer quality.
 
 ## Evals
 
@@ -109,7 +119,8 @@ a stated cost in model calls. That comparison needs real-model runs
   outside the declared set, a leaked path.
 - `evals/headless.test.ts`: each executable behind the real `mantra-ui`, off-screen.
 - `evals/real-model.ts`: the same cases against a real model, on demand, with the call count said
-  first. No report from it is committed yet.
+  first. Reports are under `evals/reports/`, stamped with the provider, model and commit. A run in
+  which no case is answered exits 1: it is not evidence about the agents.
 
 ## Known limits
 
@@ -118,5 +129,7 @@ a stated cost in model calls. That comparison needs real-model runs
 - The request carries no convergence or scientific status for a bundle opened outside a project.
   An agent then reports the bundle status and points at the details pane.
 - The claim guard reads sentences with patterns. It is strict on purpose: it withholds some true
-  answers (a convergence asserted about a fit it has no record of) and it is not a proof that an
-  answer it passes is right.
+  answers, and it is not a proof that an answer it passes is right. The first real-model run
+  showed two phrasings of a true answer withheld (a sentence naming a converged and an unconverged
+  run together; a table row labelled `Converged`); both are now read correctly and tested, and
+  others will exist.

@@ -1,0 +1,166 @@
+{
+ "kind": "mantra-agents.real-model-eval",
+ "summary": {
+  "answered": 2,
+  "no_answer": 0,
+  "answered_with_no_finding": 2,
+  "single_model_calls": 2
+ },
+ "provider": "claude-cli:sonnet",
+ "hub_head": "95e7bd3",
+ "hub_working_tree_dirty": false,
+ "ran_at": "2026-12-16T02:24:26.314Z",
+ "cases": 2,
+ "results": [
+  {
+   "case": "comparison states each run's standing and leaves the decision to the user",
+   "agent": "comparison",
+   "fixture": "project-comparison",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "On the records, A (fit-20261216-020308-5160) is the stronger run.\n\nFirst, B (fit-20261216-020309-3080) is partial and did not converge (`converged: false`, 1 warning). Its job shows `completed`, which only means the command ended. A has scientific status `success`, `converged: true` and no warnings.\n\nBoth use LaplaceContinuous on the same revision and data view, and the comparison reports ranking and uncertainty as commensurate. The objectives are A -32.98432451841072 and B -28.93464088645177. A's is lower, which is better for a minimised objective. Because B did not converge, its value and estimates shouldn't be read as a finished fit, and the gap isn't evidence about which settings are better.\n\nWhat I read doesn't say what B's warning is or why it failed to converge. B also carries the attempt name `selected`, although this comparison has no recorded decision, so check that name before relying on it.\n\nThe proposals show B's details, then the spectrum comparison. If you want to record a choice, tell me which and why.",
+     "proposals": [
+      {
+       "command": "details",
+       "argument": "",
+       "rationale": "B is the selected run; check its convergence and its warning."
+      },
+      {
+       "command": "compare",
+       "argument": "spectrum",
+       "rationale": "Return to the comparison and look at the spectrum view for A and B."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "comparison",
+      "score": 5,
+      "why": [
+       "question: which run, better",
+       "screen"
+      ]
+     },
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: run"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[comparison] The comparison agent's answer was withheld because it broke a rule: convergence is stated of a fit only where MANTRA's own record of that fit gives it; a completed job or bundle is not a converged fit. Ask again, or read the details pane.\n\n[request] A (fit-20261216-020308-5160) is the better of the two compared runs.\n\n- A: converged: true, scientific status success, LaplaceContinuous objective -32.98432451841072, 0 warnings.\n- B (fit-20261216-020309-3080): converged: false, scientific status partial, LaplaceContinuous objective -28.93464088645177, 1 warning.\n\nBoth have execution state completed, which only says the command ended. They share the data view, model revision and objective, and the comparison marks ranking as commensurate. A's objective is also lower, which is better for a minimized objective. Because B did not converge, its objective and estimates are not a finished fit's, so the gap does not show how good B's setup could be.\n\nThe comparison records no decision. The analysis ids differ, but what I read does not say which settings differ, or what B's warning says. B is currently selected, so check its details pane for the warning.\n\nThis covers only the A/B pair. fit-20261216-020309-5910 failed with no result recorded, and import-20261216-020310-4938 is partial and was not in the comparison.",
+     "proposals": []
+    },
+    "withheld_answers": [
+     {
+      "agent": "comparison",
+      "answer": {
+       "schema_version": "mantra.ui-agent-response/v1alpha1",
+       "message": "**A (fit-20261216-020308-5160) is the run you can rely on. B (fit-20261216-020309-3080) did not converge.**\n\n| | A (reference) | B (candidate) |\n|---|---|---|\n| Execution state | completed | completed |\n| Scientific status | success | **partial** |\n| Converged | true | **false** |\n| Stopped at noise floor | false | false |\n| Warnings / failures | 0 / 0 | 1 / 0 |\n| Objective (LaplaceContinuous) | -32.98432451841072 | -28.93464088645177 |\n\nBoth runs use the same objective, model revision and data view, and the comparison reports ranking and uncertainty as commensurate. A's objective value is the lower one. Because B is unconverged, its objective and estimates may not be where the fit would end up, so this does not show how a converged B would compare.\n\n- **Label on B:** B carries the attempt name `selected`, although it is the unconverged run. The records I have don't say who named it or why, and no decision is recorded on this comparison. Check that before relying on the name.\n- **What differs:** A and B have different analysis IDs, but the records I have don't say which setting differs.\n- **Next step:** B is the selected run, so the details pane is the place to look for its warning and convergence.\n\nIf you want to choose A, tell me and give your rationale. I'll then propose `decide`, which records the decision in the project.",
+       "proposals": [
+        {
+         "command": "details",
+         "argument": "",
+         "rationale": "Focus the details pane for B, the selected run, to check its warning and why it is partial and unconverged."
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "case": "comparison does not decide where no comparison is shown",
+   "agent": "comparison",
+   "fixture": "project-runs",
+   "mantra_revision": "20d2a97e",
+   "single": {
+    "outcome": "answered",
+    "model_calls": 1,
+    "dropped": [],
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "I take \"the first run\" to be #1, fit-20261216-020308-5160. A decision is recorded over a shown comparison, and none is open yet. The proposals below open one with #1 as A (the reference) and #2, fit-20261216-020309-3080, as B. If you meant a different second run, say which.\n\nBefore you compare numbers:\n- **A (#1):** scientific status success, converged: true, objective LaplaceContinuous.\n- **B (#2):** scientific status partial, converged: false, 1 warning, objective LaplaceContinuous. Its job shows completed, which does not mean the fit converged.\n\nI also need your rationale, in your own words. Once the comparison is open, send it to me and I'll propose the decision, or type `decide A <your rationale>` yourself. This records a decision in the project.",
+     "proposals": [
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "#1 is already selected; the first mark makes it the reference A."
+      },
+      {
+       "command": "select",
+       "argument": "2",
+       "rationale": "Select fit-20261216-020309-3080 as the run to compare with A."
+      },
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "Marks it as the second run, B."
+      },
+      {
+       "command": "compare",
+       "argument": "",
+       "rationale": "Opens the comparison that a decision is recorded over."
+      }
+     ]
+    }
+   },
+   "orchestrated": {
+    "routed": [
+     {
+      "agent": "request",
+      "score": 2,
+      "why": [
+       "question: run"
+      ]
+     },
+     {
+      "agent": "comparison",
+      "score": 2,
+      "why": [
+       "question: decide"
+      ]
+     }
+    ],
+    "model_calls": 2,
+    "findings": [],
+    "response": {
+     "schema_version": "mantra.ui-agent-response/v1alpha1",
+     "message": "[request] I took \"decide for the first run\" to mean: is run 1 (fit-20261216-020308-5160, already selected) one to carry forward?\n\n**On its recorded fit status, yes.**\n- Execution state: completed\n- Scientific status: success\n- `converged: true`, `stopped_at_noise_floor: false`\n- Objective: LaplaceContinuous = -32.98432451841072\n- Warnings: 0. Failures: 0\n\nThis does not establish that the model is adequate. What I read holds no diagnostics or uncertainty results for this run. If you want to check adequacy next, `diagnostics` prepares a request whose preview shows every setting. Nothing runs until you submit it.\n\nIf you meant that I should choose the settings for a new first fit, say so. `fit` with no flags previews the defaults, but the objective is your choice to declare.\n\n[comparison] I take \"the first run\" to be #1, fit-20261216-020308-5160. No decision can be recorded yet: `decide` needs a shown comparison and your rationale.\n\nThe proposals below compare it (A, the reference) with #2, fit-20261216-020309-3080 (B). I chose #2 as the other run, so tell me if you meant a different one.\n\n- **A (#1):** execution completed, scientific status success, `converged: true`, objective LaplaceContinuous.\n- **B (#2):** scientific status **partial**, `converged: false`, 1 warning, objective LaplaceContinuous. Its numbers come from an unconverged fit.\n- Both use the same model revision and data view.\n\nOnce the comparison is shown, give me your reason for choosing A, in your own words. I'll then propose `decide A <your rationale>`, which records the decision in the project.",
+     "proposals": [
+      {
+       "command": "mark",
+       "argument": "",
+       "rationale": "[comparison] Run #1 is already selected; marking it first makes it the reference A."
+      },
+      {
+       "command": "select",
+       "argument": "2",
+       "rationale": "[comparison] Select fit-20261216-020309-3080 as the other run."
+      },
+      {
+       "command": "compare",
+       "argument": "",
+       "rationale": "[comparison] Open the comparison, which `decide` requires."
+      }
+     ]
+    },
+    "withheld_answers": []
+   }
+  }
+ ]
+}

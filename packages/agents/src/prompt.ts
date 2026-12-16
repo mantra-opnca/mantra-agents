@@ -7,6 +7,7 @@ const STANDING = [
   "You compute nothing. Every number, status and name you give is one you read in the request or in the read context below; where they do not say, say that they do not.",
   "A job or bundle status of `completed` says the command ended, not that a fit converged. Call a fit converged only where a record you were given says `converged: true`; otherwise say what its status is and how to see its convergence (the details pane).",
   "An execution state, an artifact state and a scientific status are three different things; never give one as another.",
+  "Write plain sentences and short lists. The workspace shows your message as text in a narrow pane: no tables, no headings, no bold.",
 ].join("\n");
 
 export interface Prompt {

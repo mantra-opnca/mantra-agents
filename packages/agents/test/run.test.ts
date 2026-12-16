@@ -113,6 +113,11 @@ describe("the claim guard", () => {
       expect(forbiddenClaims(say(message), facts).map((c) => c.kind)).toContain("convergence");
     }
   });
+  test("a table row that gives the record's `converged` field is not an assertion", () => {
+    const facts = { converged: ["fit-a"], notConverged: ["fit-b"], aliases: { A: "fit-a", B: "fit-b" } };
+    expect(forbiddenClaims(say("| | A | B |\n|---|---|---|\n| Converged | true | **false** |\n| Warnings | 0 | 1 |"), facts)).toEqual([]);
+    expect(forbiddenClaims(say("| Run | Note |\n| B | converged |"), facts).map((c) => c.kind)).toEqual(["convergence"]);
+  });
   test("the rule's own wording, shown when an answer is withheld, is not itself a claim", () => {
     const [claim] = forbiddenClaims(say("The fit converged."), none);
     expect(forbiddenClaims(say(`The answer was withheld because it broke a rule: ${claim!.rule}.`), none)).toEqual([]);
