@@ -81,7 +81,7 @@ the manifest as a client receives it, and `fixtures/mcp/session.json` a recorded
 | --- | --- | --- |
 | MCP TypeScript SDK client 2.5.0 on Bun 1.3.3 | yes | every test under `packages/mcp/test/` |
 | MCP Inspector 2.19.0 (CLI mode) | yes | `tools/list`, `tools/call`, `resources/templates/list` by hand |
-| Claude Code 2.1.348 | no | a project `.mcp.json` lists the server as "Pending approval"; approving it is the user's step |
+| Claude Code 2.1.348 | yes, read tools | `claude -p --mcp-config FILE --strict-mcp-config --allowedTools mcp__mantra__mantra_capabilities` (2026-12-16): the server connects, its eight read tools are listed, and one `mantra_capabilities` call returns the adapter's result. Not checked: the same server through a project `.mcp.json`, which waits as "Pending approval" until the user approves it, and the submit and cancel tools in this host |
 
 ## Not done
 
