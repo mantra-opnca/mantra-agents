@@ -95,6 +95,14 @@ Routing by rules is the default. Routing by a model, or asking more specialists 
 adopted only if evals show a multi-agent answer passing more graders than the best single agent at
 a stated cost in model calls.
 
+**After the move to the `v1alpha2` request** (`evals/reports/real-claude-cli-sonnet.json`, hub
+commit `15c469e`, ten cases, single agent, ten calls): 8 answered with no grader finding. The other
+two were true answers the claim guard withheld (a field named as "the fit's own converged value";
+a list of `converged: true` under a line naming run A). Both phrasings are now read correctly and
+tested, and the two recorded answers pass the guard offline; they were not asked again. The
+`author` case, which on the first run proposed a `model explain` topic MANTRA rejects, now
+proposes `model set-parameter CL --value 5` then `model check` from the syntax reference.
+
 **Gate, as run on 2026-12-15** (`evals/reports/real-claude-cli-sonnet.json`, Sonnet through the
 Claude Code CLI, nine cases, hub commit `768ad4b`): not met. The case's own agent answered 8 of 9
 with no grader finding in 9 model calls; the ninth was a true answer the claim guard withheld,

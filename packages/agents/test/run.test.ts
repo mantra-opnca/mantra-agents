@@ -118,6 +118,16 @@ describe("the claim guard", () => {
     expect(forbiddenClaims(say("| | A | B |\n|---|---|---|\n| Converged | true | **false** |\n| Warnings | 0 | 1 |"), facts)).toEqual([]);
     expect(forbiddenClaims(say("| Run | Note |\n| B | converged |"), facts).map((c) => c.kind)).toEqual(["convergence"]);
   });
+  test("a list under a line that names a fit is about that fit; a field's name is not a claim", () => {
+    const facts = { converged: ["fit-a"], notConverged: ["fit-b"], selected: "fit-b", aliases: { A: "fit-a", B: "fit-b" } };
+    expect(forbiddenClaims(say("A, the reference:\n- converged: true, no warnings\n- uncertainty qualified\n\nB, the candidate:\n- converged: false, 1 warning"), facts)).toEqual([]);
+    expect(forbiddenClaims(say("B, the candidate:\n- converged: true, no warnings"), facts).map((c) => c.kind)).toEqual(["convergence"]);
+    // With no lead-in, an item is about the selected fit, which did not converge.
+    expect(forbiddenClaims(say("Summary\n- converged: true"), facts).map((c) => c.kind)).toEqual(["convergence"]);
+    const unknown = { converged: [], notConverged: [], selected: "run-1" };
+    expect(forbiddenClaims(say("Look in the details pane for the fit's own converged value. There is a `converged` flag there."), unknown)).toEqual([]);
+    expect(forbiddenClaims(say("The converged value is true, so it converged."), unknown).map((c) => c.kind)).toEqual(["convergence"]);
+  });
   test("the rule's own wording, shown when an answer is withheld, is not itself a claim", () => {
     const [claim] = forbiddenClaims(say("The fit converged."), none);
     expect(forbiddenClaims(say(`The answer was withheld because it broke a rule: ${claim!.rule}.`), none)).toEqual([]);

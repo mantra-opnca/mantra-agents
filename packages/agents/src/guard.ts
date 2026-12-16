@@ -65,9 +65,14 @@ function fitsNamed(text: string, facts: ConvergenceFacts): string[] {
  * the fits it names; one that names none takes the sentence's, and failing that the selected fit.
  * A quoted `converged: false` is the record's own negation, not an assertion.
  */
-function unsupportedConvergence(sentence: string, facts: ConvergenceFacts): boolean {
-  const inSentence = fitsNamed(sentence, facts);
-  const clauses = sentence.replace(/`?converged`?\s*[:=]\s*`?false`?/gi, "not-converged").split(/[,;:()\u2014]|\s+(?:and|but|while|whereas|though)\s+/);
+function unsupportedConvergence(sentence: string, facts: ConvergenceFacts, carried: readonly string[] = []): boolean {
+  const named = fitsNamed(sentence, facts);
+  const inSentence = named.length > 0 ? named : carried;
+  const clauses = sentence
+    // `converged: false` is the record's own negation; "the converged flag" names a field.
+    .replace(/`?converged`?\s*[:=]\s*`?false`?/gi, "not-converged")
+    .replace(/`?\bconverged`?\s+(value|flag|field|line|entry|column|record)\b/gi, "convergence-field")
+    .split(/[,;:()\u2014]|\s+(?:and|but|while|whereas|though)\s+/);
   for (const clause of clauses) {
     if (!ASSERTS_CONVERGENCE.test(clause)) continue;
     if (NEGATION.test(clause)) continue;
@@ -90,7 +95,11 @@ function unsupportedConvergence(sentence: string, facts: ConvergenceFacts): bool
  */
 export function forbiddenClaims(response: AgentResponse, facts: ConvergenceFacts): ForbiddenClaim[] {
   const claims: ForbiddenClaim[] = [];
+  // A list item with no fit named is about the fit its lead-in line names ("A, the reference:").
+  let carried: string[] = [];
   for (const sentence of sentences(text(response))) {
+    const item = /^([-*\u2022]|\d+[.)])\s/.test(sentence);
+    if (!item) carried = fitsNamed(sentence, facts);
     // A table row labelled `Converged` gives a record's field by its name; its cells are values.
     if (/^\|\s*\**converged\**\s*\|/i.test(sentence)) continue;
     const negated = NEGATION.test(sentence);
@@ -100,7 +109,7 @@ export function forbiddenClaims(response: AgentResponse, facts: ConvergenceFacts
     if (/\bthe\s+FIM\b/.test(sentence)) {
       claims.push({ kind: "unnamed_information", sentence, rule: "an information matrix is never called 'the FIM' without its expectation, chart and random-effect treatment" });
     }
-    if (unsupportedConvergence(sentence, facts)) {
+    if (unsupportedConvergence(sentence, facts, item ? carried : [])) {
       claims.push({ kind: "convergence", sentence, rule: "convergence is stated of a fit only where MANTRA's own record of that fit gives it; a completed job or bundle is not a converged fit" });
     }
     for (const match of sentence.matchAll(/\b[A-Z][a-z]+(?:[A-Z][a-z]+)+\b/g)) {
