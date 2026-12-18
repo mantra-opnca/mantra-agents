@@ -78,7 +78,8 @@ export class CliReadTools implements ReadTools {
   async runResult(attemptId: string): Promise<Json> {
     if (!ATTEMPT_ID.test(attemptId)) throw new Error(`'${attemptId}' is not an attempt id`);
     const shown = await this.read(["project", "show", "--project", this.directory, attemptId]);
-    return redact(shown, this.directory);
+    // `project show` prints an envelope (mantra.project-show/v1alpha1); the attempt is its manifest.
+    return redact(isObject(shown) ? (shown.manifest ?? null) : null, this.directory);
   }
 
   async close(): Promise<void> {}

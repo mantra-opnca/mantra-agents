@@ -57,12 +57,14 @@ export function registerWriteTools(server: McpServer, context: ServerContext): v
         });
         if (!isObject(printed)) throw new ToolError("malformed_native_output", "mantra project submit did not print an object");
         let body: JsonObject;
-        if (typeof printed.pipeline_job === "string" && printed.schema_version === undefined) {
+        if (printed.schema_version === NATIVE_SCHEMAS.pipeline_submission) {
           // A fit-pipeline step starts a driver job, whose stages become attempts of their own.
+          const receipt = expectSchema(printed, NATIVE_SCHEMAS.pipeline_submission, "the pipeline submission");
           body = {
+            native_schema: NATIVE_SCHEMAS.pipeline_submission,
             receipt_kind: "pipeline_driver",
-            job_id: printed.pipeline_job,
-            receipt: printed,
+            job_id: receipt.pipeline_job ?? null,
+            receipt,
             note: "A pipeline's driver job runs each stage as an attempt of its own. Follow the driver with mantra_job_status and read each stage's attempt from the run table.",
           };
         } else {

@@ -14,6 +14,8 @@ export const NATIVE_SCHEMAS = {
   run_record: "mantra.run-record/v1alpha1",
   job_status: "mantra.job-status/v1alpha1",
   step_receipt: "mantra.step-receipt/v1alpha1",
+  pipeline_submission: "mantra.pipeline-submission/v1alpha1",
+  project_show: "mantra.project-show/v1alpha1",
   fit_pipeline_result: "mantra.fit-pipeline-result/v1alpha1",
   stage_result: "mantra.stage-result/v1alpha1",
 } as const;
@@ -108,7 +110,7 @@ export class Native {
     return expectSchema(doc, NATIVE_SCHEMAS.run_table, "the run table");
   }
 
-  /** With `--payloads` the answer is `{kind, manifest, payloads}`; without it, the bare manifest. */
+  /** `{schema_version: mantra.project-show/v1alpha1, kind, id, manifest, payloads}`; `payloads` is null without `--payloads`. */
   projectShow(project: ProjectEntry, id: string, payloads: boolean): Promise<Json> {
     const args = ["project", "show", "--project", project.directory, id];
     if (payloads) args.push("--payloads");
@@ -116,8 +118,8 @@ export class Native {
   }
 
   async jobStatus(project: ProjectEntry, jobId: string): Promise<JsonObject> {
-    // `job status` exits 0 for a job it cannot find and says so on stderr; the directory is checked
-    // first so an unknown id is a refusal and never an empty report.
+    // `job status` fails for a job it cannot find; the directory is checked first so an unknown id
+    // is the adapter's own refusal, named as such.
     const directory = join(project.directory, "jobs", jobId);
     if (!existsSync(join(directory, "request.json"))) {
       throw new ToolError("refused", `no job '${jobId}' under the project's jobs directory`);
