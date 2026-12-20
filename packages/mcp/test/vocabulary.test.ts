@@ -116,6 +116,14 @@ describe("the operations mantra model reports are the operations the transform t
     await chain("generic_ode_one_compartment", [
       ["add-trajectory", "BW", "BW_i", "--unit", "kg", "--form", "linear", "--clock", "time(h)", "--parameter", "BW0=70:kg", "--parameter", "BWSLOPE=0.001:kg/h:real", "--error", "SIGMA_BW=0.1:kg", "--window", "0,672"],
     ]);
+    // Declared reactions (#329): the template's elimination declared with its rate written in
+    // another order, so deriving the derivatives from it rewrites them.
+    await chain("generic_ode_one_compartment", [
+      ["add-reaction", "--declare-only", "--reaction", "{id = elimination, stoichiometry = {Central = -1}, rate = expression(expression = Central * CL_i / V_i)}"],
+      ["derive-derivatives"],
+      ["add-reaction", "--reaction", "{id = second_elimination, stoichiometry = {Central = -1}, rate = mass_action(forward = CL_i / V_i)}"],
+      ["remove-reaction", "second_elimination"],
+    ]);
   }, 120_000);
 
   test("every likelihood kind's own example, where its base is a template", async () => {
