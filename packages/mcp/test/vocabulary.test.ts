@@ -124,6 +124,11 @@ describe("the operations mantra model reports are the operations the transform t
       ["add-reaction", "--reaction", "{id = second_elimination, stoichiometry = {Central = -1}, rate = mass_action(forward = CL_i / V_i)}"],
       ["remove-reaction", "second_elimination"],
     ]);
+    // A declared state assignment (#329), added and removed.
+    await chain("generic_ode_one_compartment", [
+      ["add-assignment", "--assignment", "{id = washout, values = {Central = literal(value = 0)}}"],
+      ["remove-assignment", "washout"],
+    ]);
   }, 120_000);
 
   test("every likelihood kind's own example, where its base is a template", async () => {
