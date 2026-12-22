@@ -152,9 +152,11 @@ describe("the operations mantra model reports are the operations the transform t
   test("what this check covers, and what it does not", async () => {
     const all: string[] = (await ok(session, "mantra_model_explain", { topic: "operation" })).explanation.kinds.map((k: any) => k.kind);
     const unchecked = all.filter((kind) => !seen.has(kind)).sort();
-    // `json_patch` is refused by the tool on purpose. The other four are not replayed here: a
-    // register needs a rule that reads it, removing a chain needs its members moved first, and
-    // `add_iov_lumped` on these templates gives a second subject-level block the compiler refuses.
-    expect(unchecked).toEqual(["add_iov_lumped", "add_model_event_register", "json_patch", "remove_hidden_chain", "remove_model_event_register"]);
+    // `json_patch` is refused by the tool on purpose. The others are not replayed here: a
+    // register needs a rule that reads it, removing a chain needs its members moved first,
+    // `add_iov_lumped` on these templates gives a second subject-level block the compiler refuses,
+    // and a spatial field (#22) is a model's one structural component, which every template
+    // already declares, so neither field operation applies to one.
+    expect(unchecked).toEqual(["add_iov_lumped", "add_model_event_register", "add_spatial_field", "json_patch", "remove_hidden_chain", "remove_model_event_register", "remove_spatial_field"]);
   });
 });
