@@ -129,6 +129,11 @@ describe("the operations mantra model reports are the operations the transform t
       ["add-assignment", "--assignment", "{id = washout, values = {Central = literal(value = 0)}}"],
       ["remove-assignment", "washout"],
     ]);
+    // Process noise on the component (#22), declared and removed through `mantra model apply`.
+    await chain("generic_ode_one_compartment", [
+      ["apply", "--op", JSON.stringify({ kind: "add_process_noise", process_noise: { drivers: ["W"], diffusion: { Central: { W: { op: "constant", value: 0.1 } } } } })],
+      ["apply", "--op", JSON.stringify({ kind: "remove_process_noise" })],
+    ]);
   }, 120_000);
 
   test("every likelihood kind's own example, where its base is a template", async () => {
