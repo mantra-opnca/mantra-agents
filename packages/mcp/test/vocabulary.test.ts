@@ -24,14 +24,16 @@ async function mantra(...args: string[]): Promise<any> {
   return result.stdout.trim() === "" ? null : JSON.parse(result.stdout);
 }
 
-type Edit = string[] | { kind: string; [key: string]: unknown };
+type Edit = string[] | { kind: string; [key: string]: unknown } | ((file: string) => Promise<string[]>);
 
 /** Replays a chain of edits from a template. Each edit must leave a model that compiles. */
 async function chain(template: string, edits: Edit[]): Promise<void> {
   const file = join(root, `${template}-${Math.random().toString(16).slice(2)}.json`);
   await mantra("model", "new", "--template", template, file);
   let revision: string = (await mantra("project", "add-model", "--project", join(root, "p"), file)).revision_id;
-  for (const edit of edits) {
+  for (const step of edits) {
+    // An edit that must read the file first (its digest) is given as a function of it.
+    const edit = typeof step === "function" ? await step(file) : step;
     let operations: any[];
     let expected: string | undefined;
     if (Array.isArray(edit)) {
@@ -108,6 +110,34 @@ describe("the operations mantra model reports are the operations the transform t
     ]);
     await chain("one_compartment_oral", [
       ["add-network", "EFF", "--input", "WT:kg:70:15", "--hidden", "2:tanh", "--network-output", "EFFECT:1:positive", "--seed", "17"],
+    ]);
+    // One checked network edit (#447): a stated network and the expression that calls it, made
+    // against the digest of the package it meets.
+    await chain("one_compartment_oral", [
+      async (file) => {
+        const request = join(root, "network-edit.json");
+        await Bun.write(request, JSON.stringify({
+          schema_version: "mantra.network-edit/v1alpha1",
+          base_digest: (await mantra("model", "check", file)).package_hash,
+          action: "insert",
+          network: {
+            id: "SIZE",
+            inputs: [{ id: "WT", unit: { symbol: "kg" }, center: 70, scale: 15 }],
+            layers: [{ kind: "dense", width: 1, activation: "tanh", weights: [{ constant: 1 }] }],
+            outputs: [{ id: "EFFECT", unit: { symbol: "1" }, transform: "identity", offset: 1, scale: 0.2 }],
+          },
+          calls: [{
+            site: { kind: "individual_parameter", id: "CL_i" },
+            expression: { op: "multiply", args: [
+              { op: "fixed", id: "CL" },
+              { op: "network", network: "SIZE", output: "EFFECT", inputs: [{ op: "covariate", id: "WT" }] },
+              { op: "exp", arg: { op: "random_effect", id: "ETA_CL" } },
+            ] },
+          }],
+          reads: ["WT"],
+        }));
+        return ["apply-network", "--request", request];
+      },
     ]);
     await chain("one_compartment_oral", [
       ["add-component", "one_compartment_linear", "PK", "--set", "administration=iv_bolus", "--set", "clearance=CL_i", "--set", "volume=V_i"],
