@@ -162,3 +162,32 @@ required, no reference to resolve); a test holds that form inside MANTRA's schem
   showed two phrasings of a true answer withheld (a sentence naming a converged and an unconverged
   run together; a table row labelled `Converged`); both are now read correctly and tested, and
   others will exist.
+
+## Programming a network (research)
+
+`mantra-program-network` (`packages/orchestrator/src/programming.ts`, mantra issue #447) is not a
+workspace agent and `mantra ui` never starts it. It is a bounded loop a user runs: a model writes one
+small network at a time and is told one number or one refusal code.
+
+```text
+mantra-program-network --view FILE --model-package FILE --events FILE --request FILE --work DIR
+                       --authorize-trials N --transcript FILE [--provider ... --model NAME --mantra PATH]
+```
+
+- **The view is opt-in and closed.** `mantra-agents.network-view/v1alpha1` holds the network's inputs
+  and outputs, its call sites, the limits and a context you wrote. An unknown field, a subject, a
+  record, an estimate, a digest or a path in it is an error; nothing is dropped in silence. Read it
+  before you run: its whole text is sent to the provider.
+- **The answer is a network and its reasons.** Free weights, parameter names, other inputs, call
+  sites, a base or a scoring rule have no place in it, and an answer that adds one is refused whole.
+- **`mantra` keeps the evaluator.** Scores come from `mantra propose-effect replay --visible-only`;
+  the model gets the gain or a code, never a diagnostic. The hidden subjects are not read.
+- **Trials are authorized by number, with no default,** and every answer spends one, malformed ones
+  included. `mantra`'s own budget still holds. Ctrl-C ends the run and keeps its transcript.
+- **Nothing is promoted.** The transcript records every answer and its feedback;
+  `replayTranscript` runs it again with no model, and `auditTranscript` gives it to a second provider
+  to look for unexplained constants.
+
+The package `mantra` writes with `--selected` is an ordinary one: it needs nothing of this hub.
+The redaction is what the hub sends. It does not sandbox the provider: `claude-cli` runs with no
+tools, as every agent here does.

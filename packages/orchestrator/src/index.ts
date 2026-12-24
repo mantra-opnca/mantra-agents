@@ -5,6 +5,8 @@
 import { AGENT_RESPONSE_SCHEMA, cannotAnswer, type AgentRequest, type AgentResponse, type Proposal } from "@mantra/contract";
 import { answerRequest, type AgentRun, type AgentSpec, type ModelReference, type Provider, type ReadTools } from "mantra-agents";
 
+export * from "./programming.ts";
+
 /** Specialists asked about one question at most. */
 export const MAX_ROUTED = 2;
 /** Milliseconds kept back from the budget to merge and write the answer. */

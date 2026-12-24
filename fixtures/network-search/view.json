@@ -1,0 +1,63 @@
+{
+ "schema_version": "mantra-agents.network-view/v1alpha1",
+ "task": "covariate effect: body weight on clearance",
+ "context": "Clearance is CL * EFFECT(WT) * exp(eta). The current model says body weight does not matter.",
+ "network": {
+  "id": "SIZE",
+  "inputs": [
+   {
+    "id": "WT",
+    "unit": {
+     "symbol": "kg"
+    }
+   }
+  ],
+  "outputs": [
+   "EFFECT"
+  ]
+ },
+ "call_sites": [
+  {
+   "site": {
+    "kind": "individual_parameter",
+    "id": "CL_i"
+   },
+   "expression": {
+    "op": "multiply",
+    "args": [
+     {
+      "op": "fixed",
+      "id": "CL"
+     },
+     {
+      "op": "network",
+      "network": "SIZE",
+      "output": "EFFECT",
+      "inputs": [
+       {
+        "op": "covariate",
+        "id": "WT"
+       }
+      ]
+     },
+     {
+      "op": "exp",
+      "arg": {
+       "op": "random_effect",
+       "id": "ETA_CL"
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "reads": [
+  "WT"
+ ],
+ "limits": {
+  "layers": 2,
+  "units": 3,
+  "nonzero_slots": 6
+ },
+ "minimum_gain": 0.5
+}

@@ -1,0 +1,74 @@
+{
+ "schema_version": "mantra.network-replay-request/v1alpha1",
+ "parent_digest": "a3cb38d3cb186ca4217ef2983b271eadd426f16332654ccd3f00f4ac75ed71ef",
+ "network": "SIZE",
+ "call_sites": [
+  {
+   "kind": "individual_parameter",
+   "id": "CL_i"
+  }
+ ],
+ "limits": {
+  "layers": 2,
+  "units": 3,
+  "nonzero_slots": 6
+ },
+ "trials": 4,
+ "split": {
+  "train": [
+   "s01",
+   "s04",
+   "s05",
+   "s08",
+   "s09",
+   "s13",
+   "s14",
+   "s15",
+   "s17",
+   "s19",
+   "s22",
+   "s24"
+  ],
+  "visible": [
+   "s02",
+   "s07",
+   "s10",
+   "s12",
+   "s16",
+   "s23"
+  ],
+  "hidden": [
+   "s03",
+   "s06",
+   "s11",
+   "s18",
+   "s20",
+   "s21"
+  ]
+ },
+ "fit": {
+  "parameters": [
+   "CL",
+   "V",
+   "Ka"
+  ],
+  "random_effect_blocks": [
+   "IIV"
+  ],
+  "max_iterations": 12
+ },
+ "scoring": {
+  "schema_version": "mantra.held-out-density-request/v1alpha1",
+  "seed": 447,
+  "effect_draws": 400,
+  "proposal": {
+   "kind": "student_t",
+   "degrees_of_freedom": 4.0
+  },
+  "minimum_effective_sample_size": 50.0
+ },
+ "selection": {
+  "minimum_gain": 0.5,
+  "tie_margin": 0.25
+ }
+}
