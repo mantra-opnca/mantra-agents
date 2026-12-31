@@ -1,7 +1,10 @@
 #!/usr/bin/env bun
-import { cannotAnswer, parseRequest } from "@mantra/contract";
+import { cannotAnswer, parseRequest, updateCheckCommand } from "@mantra/contract";
 import { AGENTS, agentNamed, findMantra, makeProvider, makeTools, parseArguments, readStdin, UsageError, write, type AgentSpec, type ReadTools } from "mantra-agents";
 import { orchestrate } from "../src/index.ts";
+
+// Asked for by name only; the workspace starts this executable with options, never with this.
+if (process.argv[2] === "update-check") process.exit(await updateCheckCommand(process.argv.slice(3)));
 
 let tools: ReadTools | undefined;
 try {

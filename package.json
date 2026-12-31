@@ -1,6 +1,9 @@
 {
   "name": "mantra-agents-hub",
+  "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "repository": "github:mantra-opnca/mantra-agents",
   "workspaces": [
     "packages/*",
     "evals"

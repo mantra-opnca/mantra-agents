@@ -1,7 +1,8 @@
 # The pinned `mantra`
 
-Everything here runs a `mantra` executable that someone built and named. Nothing downloads,
-builds or searches for one.
+Everything here runs a `mantra` executable that someone built and named. The hub's own code never
+downloads or builds one. GitHub CI builds `mantra` and `mantra-ui` from the commit named in
+`.github/actions/mantra/action.yml`; moving the pin includes that commit.
 
 - Tests and scripts read `MANTRA_CLI` and `MANTRA_UI`; without them, `.mantra-bin/mantra` and
   `.mantra-bin/mantra-ui` (git-ignored). `.mantra-bin/REVISION` holds the MANTRA commit they were

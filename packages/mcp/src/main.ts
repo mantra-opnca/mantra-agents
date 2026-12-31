@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // The stdio entry. stdout carries MCP messages and nothing else; every diagnostic goes to stderr.
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { CompatibilityError } from "@mantra/contract";
+import { CompatibilityError, updateCheckCommand } from "@mantra/contract";
 import { ConfigError, loadConfig } from "./config.ts";
 import { buildServer, createContext } from "./server.ts";
 
@@ -12,6 +12,8 @@ function configPath(argv: readonly string[]): string {
   if (!path) throw new ConfigError("name a configuration file with --config PATH or MANTRA_MCP_CONFIG");
   return path;
 }
+
+if (process.argv[2] === "update-check") process.exit(await updateCheckCommand(process.argv.slice(3)));
 
 try {
   const config = loadConfig(configPath(process.argv.slice(2)));

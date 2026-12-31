@@ -24,6 +24,9 @@ bun packages/mcp/src/main.ts --config /abs/path/config.json     # or MANTRA_MCP_
 }
 ```
 
+`bun packages/mcp/src/main.ts update-check [--json]` says whether a newer release of this
+repository is published, and does nothing else. A running server never asks.
+
 Only `mantra` and one root are needed; the limits shown are the defaults. An unknown key is an error.
 `work_dir` is where the adapter writes what a native command needs as a file (a run materialized
 as a bundle, a request document, an output it then reads). It must be outside every root. Left

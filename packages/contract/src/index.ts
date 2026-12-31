@@ -5,3 +5,4 @@ export * from "./json.ts";
 export * from "./bounded.ts";
 export * from "./scrub.ts";
 export * from "./ui-agent.ts";
+export * from "./update-check.ts";
