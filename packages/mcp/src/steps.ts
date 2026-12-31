@@ -49,7 +49,7 @@ const ANALYSIS = z.discriminatedUnion("command", [
   }),
   z.strictObject({
     command: z.literal("explore"),
-    request: document.describe("A mantra.surface-exploration-request/v1alpha1: slices, designs or profiles of the objective it names."),
+    request: document.describe("A mantra.surface-exploration-request/v1alpha2: slices, designs or profiles of the objective it names."),
     fit_run: run("The fit a request with anchor.kind = fit_report anchors at").optional(),
   }),
   z.strictObject({
@@ -110,7 +110,7 @@ export function registerAuthoringTools(server: McpServer, context: ServerContext
             if (analysis.capture_failures) flags.push("--capture-failures");
             if (analysis.sample_grid) flags.push("--sample-grid", `${analysis.sample_grid.start}:${analysis.sample_grid.end}:${analysis.sample_grid.step}`);
           } else if (analysis.command === "explore") {
-            requests.push("--request", `request=${writeRequest(scratch, "request.json", analysis.request, ["mantra.surface-exploration-request/v1alpha1"])}`);
+            requests.push("--request", `request=${writeRequest(scratch, "request.json", analysis.request, ["mantra.surface-exploration-request/v1alpha2", "mantra.surface-exploration-request/v1alpha1"])}`);
             if (analysis.fit_run !== undefined) {
               const fit = await materializeRun(native, config, project, analysis.fit_run);
               const estimates = artifactPath(fit, "fit_estimates");

@@ -1,23 +1,31 @@
 {
-  "schema_version": "mantra.surface-exploration-request/v1alpha1",
+  "schema_version": "mantra.surface-exploration-request/v1alpha2",
   "anchor": {
     "kind": "model"
   },
   "axes": [
     {
-      "coordinate": "log_CL",
+      "target": {
+        "kind": "parameter",
+        "id": "CL"
+      },
       "range": {
-        "kind": "chart_offset_from_anchor",
-        "min": -0.25,
-        "max": 0.25
+        "chart_offset": [
+          -0.25,
+          0.25
+        ]
       }
     },
     {
-      "coordinate": "log_V",
+      "target": {
+        "kind": "parameter",
+        "id": "V"
+      },
       "range": {
-        "kind": "chart_offset_from_anchor",
-        "min": -0.25,
-        "max": 0.25
+        "chart_offset": [
+          -0.25,
+          0.25
+        ]
       }
     }
   ],

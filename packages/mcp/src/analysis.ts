@@ -212,7 +212,7 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
     {
       title: "Local identifiability of a named information operator",
       description:
-        "mantra identifiability on the model and events of a recorded run, from a mantra.identifiability-request/v1alpha1 the call carries: the directions of the operator the request names are classified null, weak or informed. A request with mode post_fit anchors at that run's fitted point, so the run must be a fit. The report's state is local and at the tested points; it never says a model is identifiable without qualification, and neither should a summary of it.",
+        "mantra identifiability on the model and events of a recorded run, from a mantra.identifiability-request/v1alpha2 the call carries: the directions of the operator the request names are classified null, weak or informed. A request with mode post_fit anchors at that run's fitted point, so the run must be a fit. The report's state is local and at the tested points; it never says a model is identifiable without qualification, and neither should a summary of it.",
       inputSchema: z.strictObject({ project_id: projectId, run: runId("The run whose model and events are assessed"), request: REQUEST }),
       annotations: READ_ONLY,
     },
@@ -221,7 +221,7 @@ export function registerAnalysisTools(server: McpServer, context: ServerContext)
         const project = resolveProject(config, input.project_id);
         const run = await materializeRun(native, config, project, input.run);
         return withScratch(config, async (scratch) => {
-          const request = writeRequest(scratch, "request.json", input.request, ["mantra.identifiability-request/v1alpha1"]);
+          const request = writeRequest(scratch, "request.json", input.request, ["mantra.identifiability-request/v1alpha2", "mantra.identifiability-request/v1alpha1"]);
           const output = join(scratch, "identifiability.json");
           const args = ["identifiability", run.model, run.events, "--request", request, "--output", output];
           if (input.request.mode === "post_fit") {

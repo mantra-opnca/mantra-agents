@@ -658,7 +658,7 @@
   {
    "name": "mantra_identifiability",
    "title": "Local identifiability of a named information operator",
-   "description": "mantra identifiability on the model and events of a recorded run, from a mantra.identifiability-request/v1alpha1 the call carries: the directions of the operator the request names are classified null, weak or informed. A request with mode post_fit anchors at that run's fitted point, so the run must be a fit. The report's state is local and at the tested points; it never says a model is identifiable without qualification, and neither should a summary of it.",
+   "description": "mantra identifiability on the model and events of a recorded run, from a mantra.identifiability-request/v1alpha2 the call carries: the directions of the operator the request names are classified null, weak or informed. A request with mode post_fit anchors at that run's fitted point, so the run must be a fit. The report's state is local and at the tested points; it never says a model is identifiable without qualification, and neither should a summary of it.",
    "inputSchema": {
     "type": "object",
     "properties": {
