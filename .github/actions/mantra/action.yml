@@ -6,7 +6,7 @@ description: >-
 inputs:
   ref:
     description: Commit of mantra-opnca/mantra the hub is tested against.
-    default: 27a81a25ba4ba5958900912a5d50f9af284e9621
+    default: ce685aff247e69eb2cc61597340f6f85b560ab1c
 runs:
   using: composite
   steps:
