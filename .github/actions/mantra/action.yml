@@ -1,0 +1,39 @@
+name: mantra
+description: >-
+  Check out mantra-opnca/mantra for its schemas, build `mantra` and `mantra-ui` from the same commit
+  (cached), and set MANTRA_CLI, MANTRA_UI and MANTRA_SCHEMAS. A release publishes `mantra` but not
+  `mantra-ui`, so this repository builds both from source.
+inputs:
+  ref:
+    description: Commit of mantra-opnca/mantra the hub is tested against.
+    default: 27a81a25ba4ba5958900912a5d50f9af284e9621
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: mantra-opnca/mantra
+        ref: ${{ inputs.ref }}
+        path: mantra-src
+        persist-credentials: false
+    - id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: mantra-bin
+        key: mantra-cli-tui-${{ runner.os }}-${{ runner.arch }}-${{ inputs.ref }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: mantra-src
+      run: |
+        rustup show active-toolchain
+        cargo build --release --locked -p mantra-cli -p mantra-tui
+        mkdir -p ../mantra-bin
+        cp target/release/mantra target/release/mantra-ui ../mantra-bin/
+    - shell: bash
+      run: |
+        "$GITHUB_WORKSPACE/mantra-bin/mantra" --version
+        {
+          echo "MANTRA_CLI=$GITHUB_WORKSPACE/mantra-bin/mantra"
+          echo "MANTRA_UI=$GITHUB_WORKSPACE/mantra-bin/mantra-ui"
+          echo "MANTRA_SCHEMAS=$GITHUB_WORKSPACE/mantra-src/schemas"
+        } >> "$GITHUB_ENV"
