@@ -1,12 +1,12 @@
 name: mantra
 description: >-
   Check out mantra-opnca/mantra for its schemas, build `mantra` and `mantra-ui` from the same commit
-  (cached), and set MANTRA_CLI, MANTRA_UI and MANTRA_SCHEMAS. A release publishes `mantra` but not
-  `mantra-ui`, so this repository builds both from source.
+  (cached), and set MANTRA_CLI, MANTRA_UI and MANTRA_SCHEMAS. Both are built from source, so that
+  `ref` may be any commit.
 inputs:
   ref:
     description: Commit of mantra-opnca/mantra the hub is tested against.
-    default: ce685aff247e69eb2cc61597340f6f85b560ab1c
+    default: 01da42c9c5aa5451a42c4f57330b21c7bb3f7367
 runs:
   using: composite
   steps:
