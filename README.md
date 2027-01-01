@@ -1,7 +1,5 @@
 # mantra-agents
 
-**MANTRA is still under development. Installation is not recommended.**
-
 This repository is for someone who already analyses population PK data with
 [MANTRA](https://github.com/mantra-opnca/mantra) and wants to ask a language model about what is on
 screen, or let an MCP client read a MANTRA project. Neither layer computes anything. Both read
